@@ -16,16 +16,17 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://ayushnadiger.github.io/'
 SOURCES = ROOT / 'assets' / 'papers'
 PROJECTS = [
-    dict(slug='hybrid-quantum-repeaters', title='Error Correction and Routing in 2D Hybrid Repeater Networks', date='2026 – Present', context='Graduate research with Filip Rozpędek and Stav Haldar · Poster, CQN site visit, October 2026', summary='Encoded hybrid repeaters, placement, and routing for scalable entanglement generation in two-dimensional quantum networks.', ongoing=True),
-    dict(slug='asynchronous-qec', title='Asynchronous Quantum Error Correction', date='2026 – Present', context='Ongoing research · Distributed quantum error correction', course_note='Course context: Quantum Information Systems (CS 648).', summary='Error correction and syndrome information when distributed operations depend on entanglement arriving at different times.', ongoing=True),
-    dict(slug='trapped-ion-diagnostics', title='Geometry-Controlled Noise in Trapped-Ion Systems', date='2025 – 2026', context='Undergraduate honors thesis · Submitted to Physical Review A · Supervised by Christopher Cox and Robert Niffenegger', summary='How electrode geometry shapes electric-field noise and spatial correlations in trapped-ion systems.', paper='trapped-ion', paper_title='Geometry-controlled correlated electric-field noise in enclosed ion traps from billiard return spectra', version='Preprint · 2026', links=[('arXiv:2608.24770','https://arxiv.org/abs/2608.24770'),('Code & data','https://github.com/ayushnadiger/noise_recycling')]),
+    dict(slug='distributed-surgery-noise-tailoring', title='Tailoring Bell-Pair Noise in Distributed qLDPC Surgery', date='2026 – Present', context='Manuscript · November 2026', summary='Choosing local Clifford frames on Bell pairs so biased link noise does less damage in surgery between qLDPC memories in separate modules.', paper='surgery-noise-tailoring', paper_title='Spacetime noise tailoring of Bell-pair links in qLDPC surgery', version='Manuscript · November 2026', links=[]),
+    dict(slug='hybrid-quantum-repeaters', title='Error Correction and Routing in 2D Hybrid Repeater Networks', date='2025 – Present', context='Graduate research with Filip Rozpędek and Stav Haldar · Poster, CQN site visit, October 2026', summary='Encoded hybrid repeaters, placement, and routing for scalable entanglement generation in two-dimensional quantum networks.', ongoing=True),
+    dict(slug='asynchronous-qec', title='Asynchronous Quantum Error Correction', date='2026 – Present', context='Ongoing research · Distributed quantum error correction', summary='Error correction and syndrome information when distributed operations depend on entanglement arriving at different times.', ongoing=True),
+    dict(slug='trapped-ion-diagnostics', title='Geometry-Controlled Noise in Trapped-Ion Systems', date='2025 – 2026', context='Undergraduate honors thesis · Submitted to Physical Review A · Co-advised by Prof. Christopher Cox and Prof. Robert Niffenegger', summary='How electrode geometry shapes electric-field noise and spatial correlations in trapped-ion systems.', paper='trapped-ion', paper_title='Geometry-controlled correlated electric-field noise in enclosed ion traps from billiard return spectra', version='Preprint · 2026', links=[('arXiv:2608.24770','https://arxiv.org/abs/2608.24770'),('Code & data','https://github.com/ayushnadiger/noise_recycling')]),
     dict(slug='covariance-geometry-qec', title='Differential Geometry of Quantum Erasure Correction', date='2025', context='Differential Geometry course project · Talk, mathematics graduate student seminar, 2025', summary='The geometry of exact erasure-correcting code subspaces, their perturbations, and information leakage.', paper='erasure-geometry', paper_title='Normal Geometry of Exact Quantum Erasure Codes: Covariance, Leakage, and Infinitesimal Rigidity', version='Manuscript · August 2026', links=[]),
     dict(slug='predictive-rank-qec', title='Statistical Memory Tests for Quantum Error-Correction Records', date='2025 – 2026', context='Applied Multivariate Statistics course project · Public Google surface-code data', summary='Predictive-rank tests for temporal structure in syndrome records, with an application to public Google data.', paper='predictive-rank', paper_title='Predictive Rank as a Circuit-Conditioned Memory Witness for Quantum Error-Correction Syndrome Records', version='Manuscript · revised November 2026', links=[]),
     dict(slug='graph-state-repair-diagnosis', title='The Bond Repair Problem in Graph States', date='2025 – 2026', context='Manuscript · Project for the UMass FTQEC seminar', summary='Distinguishing a missing entangling gate from endpoint-memory dephasing using product measurements.', paper='bond-repair', paper_title='The bond repair problem: distinguishing a missing entangling gate from endpoint dephasing in graph states', version='Manuscript · August 2026', links=[('Verification code','https://github.com/ayushnadiger/repair-identifiability')]),
 ]
 
 PROJECT_PRIORITY = [
-    'hybrid-quantum-repeaters', 'asynchronous-qec',
+    'distributed-surgery-noise-tailoring', 'hybrid-quantum-repeaters', 'asynchronous-qec',
     'graph-state-repair-diagnosis', 'trapped-ion-diagnostics',
     'predictive-rank-qec', 'covariance-geometry-qec',
 ]
@@ -33,6 +34,7 @@ PROJECTS.sort(key=lambda project: PROJECT_PRIORITY.index(project['slug']))
 
 # Author-controlled HTML for brief course and thesis context on the homepage.
 HOME_CONTEXT = {
+    'distributed-surgery-noise-tailoring': 'Manuscript.',
     'hybrid-quantum-repeaters': 'This is graduate research with Filip Rozpędek and Stav Haldar, presented as a poster at the <strong>CQN site visit</strong> (October 2026).',
     'asynchronous-qec': '',
     'trapped-ion-diagnostics': 'This was my <strong>Undergraduate Honors Thesis</strong>. Submitted to <strong>Physical Review A</strong>. <a href="https://arxiv.org/abs/2608.24770">arXiv preprint</a>.',
@@ -150,7 +152,7 @@ def read_paper(project):
     labels=dict(figure_labels)
     section=0; subsection=0; theorem=0; equation=0; table_num=0; appendix=False
     theorem_by_section='\\newtheorem{theorem}{Theorem}[section]' in preamble
-    independent_theorems=project['paper']=='trapped-ion'
+    independent_theorems=project['paper'] in ('trapped-ion','surgery-noise-tailoring')
     counts={}
     current=''
     token=re.compile(r'\\appendix|\\(?:subsection|section)(?:\*)?\{|\\begin\{table\}|\\begin\{(?:equation|align)\}|\\begin\{(?:theorem|lemma|proposition|corollary|definition|remark|observation|example|conjecture|problem)\}(?:\[[^\]]*\])?|\\label\{([^}]+)\}')
@@ -393,6 +395,6 @@ def build():
     (ROOT/'index.html').write_text(index)
     urls=['']+['projects/'+p['slug']+'.html' for p in PROJECTS]
     (ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('  <url><loc>'+BASE+u+'</loc></url>\n' for u in urls)+'</urlset>\n')
-    print('Built homepage and six project pages.')
+    print('Built homepage and '+str(len(PROJECTS))+' project pages.')
 
 if __name__=='__main__': build()

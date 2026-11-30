@@ -1,0 +1,860 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.84in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,microtype,placeins,float,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\R}{\mathcal R}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\xor}{\oplus}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\row}{\operatorname{row}}
+\newcommand{\spanof}{\operatorname{span}}
+\title{Spacetime noise tailoring of Bell-pair links in qLDPC surgery}
+\author{Ayush Nadiger\\\small University of Massachusetts Amherst}
+\date{November 25, 2026}
+
+\newcommand{\largedistancebound}{8\le d_{\rm circ}\le12}
+\begin{document}
+\maketitle
+\begin{abstract}
+Distributed code surgery consumes Bell pairs whose noise is often biased toward phase errors. A local Clifford rotation on each pair leaves the ideal operation unchanged but chooses how its dominant error enters the remote check.
+For a split-edge interface of width $b$ measured over $T$ rounds with ideal local operations and pure Bell dephasing, we construct an optimal predetermined product Clifford frame and prove that its error equals the majority-vote error on all $bT+(b-1)(T-1)$ active pairs.
+For square ideal interfaces at fixed link infidelity $0<q<1/2$ and equal minority axes of total rate $\eta_d\to0$, the optimized error exponent scales as $\Theta(d^2)$ exactly when $\log(1/\eta_d)=\Omega(d^2)$.
+At $1\%$ link infidelity and $99\%$ phase fraction, 276 Bell pairs suffice for a tailored square interface to reach $10^{-9}$ link-only error, while measurement-only extraction requires at least 325.
+In flagged surgery between two $[[72,12,6]]$ bivariate bicycle memories, rotating the dominant Bell-pair error to $Y$ on remote Gauss checks and $Z$ on remote flux checks reduces operation failure from $9.38\%$ to $6.01\%$ under full-detector decoding at $10\%$ link infidelity, $95\%$ phase fraction and local error probability $5\times10^{-4}$.
+At memory distance twelve and the same noise setting, a decoder that removes Bell faults before estimating the local contribution reduces failure from $6.84\%$ with the measurement-only frame to $2.93\%$ with the tailored frame.
+\end{abstract}
+
+\section{Introduction}
+Efficient fault-tolerant computation with quantum low-density parity-check (qLDPC) codes requires a means to operate selectively on logical information in large code blocks. Code surgery provides such a means by measuring stabilizers in a temporarily deformed code \cite{cross,gauging,parallel}. If the code blocks are held in separate modules, some of these stabilizers require distributed parity measurements consuming Bell pairs. Such pairs can be substantially noisier than local operations. The bicycle architecture \cite{tour}, for example, uses a code--code adapter linking two bivariate bicycle (BB) logical processing units. Its main benchmark assumes a common circuit error rate while identifying the impact of elevated Bell-coupler noise as a future direction. Earlier work on surface codes quantified the comparatively high noise tolerance of a low-dimensional seam \cite{ramette}; transversal distributed operations \cite{transversal} and direct encoded Bell-pair distillation \cite{bonilla} offer alternative approaches.
+
+Link noise need not be isotropic. Optical phase fluctuations and communication-qubit dephasing provide sources of phase errors, sometimes with a much smaller bit-flip component. Vaknin \emph{et al.} explicitly study engineered communication bias and choose syndrome extraction so dominant link phase errors appear as measurement errors rather than data errors \cite{vaknin}. Resource-adaptive distributed stabilizer measurements optimize entanglement use and integrated decoding \cite{schmidt}. For quantum memories, XZZX and more general Clifford-deformed surface codes exploit biased Pauli noise by tailoring the relative geometry of likely error paths \cite{xzzx,dua,kim}. Claes, Bourassa and Puri preserve bias through foliation into an XZZX cluster state \cite{claes}. Sahay, Claes and Puri tailor fusion protocols to biased failures \cite{sahay}. Bomb{\'i}n and colleagues choose the bias of upcoming fusions adaptively from past erasures \cite{dynamic}. Here each Bell rotation is fixed before the first measurement. We ask whether one can tailor the spacetime code of the communication faults in qLDPC surgery without deforming either memory code or changing its ideal check measurements.
+
+A local product Clifford $U\otimes U^*$ preserves the ideal shared Bell state and selects how its lab-frame phase error enters the remote check. When $U$ maps $Z$ to $Y$, a single physical error contributes to both the data and outcome records. Choosing a few such intersections makes the entire syndrome identify the active phase-fault string up to one global complement. On a $6\times6$ interface the best Hadamard-only design leaves a length-31 ambiguity. The Clifford construction increases that length to 61 at the same cost of 66 supplied pairs.
+
+Theorem~\ref{thm:three} gives the optimum over predetermined product Clifford frames. Appendix~\ref{app:binary} derives the Hadamard-only benchmark. Related memory-code results show that pure $Y$ noise on certain surface-code geometries also gives a repetition problem \cite{tuckett}. Here the rectangular interface and its time boundaries are fixed by a distributed logical measurement. The construction works for every $b,T\ge2$. Section~\ref{sec:cert} gives a finite-bias separation using exact path counts. We compare all nine uniform Clifford frames on small seams and the $6\times6$ interface. Flagged extraction on $[[72,12,6]]$ and bounds for $[[144,12,12]]$ connect the link model to explicit circuits.
+
+\section{Distributed split-edge gauging}
+\subsection{Code construction}
+Consider two CSS blocks of distance $d$, and a chosen $X$-type logical representative in each. For simplicity write $L=L_A L_B$ for the product to be measured, and suppose each representative has weight $d$. The method extends to other logical weights. Gauging \cite{gauging} associates logical-support data qubits with graph vertices, introduces gauge qubits on edges, measures vertex $X$ (Gauss) operators and cycle $Z$ (flux) operators, and deforms the original $Z$ checks so that all checks commute.
+
+We take a connected local support graph in each module, and $b$ rungs between the modules. Each rung is subdivided into two edges, one in each module, by a dummy vertex. The Gauss operator of a dummy vertex is a two-qubit $X$ parity across modules. Between each consecutive pair of rungs, choose a flux cycle consisting of their four half-rung edges and a local path in each support graph. Measure the $b-1$ cross-module cycles, as well as a basis of entirely local cycles. More generally, a connected graph $\Gamma$ on rungs can specify the cross-cycle checks; its cycle redundancy gives redundant flux checks. We focus primarily on the path graph, for which there are $b$ remote Gauss checks and $b-1$ remote flux checks per round. Figure~\ref{fig:adapter} illustrates the actual weight-six BB support graph.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.77\linewidth]{figures/adapter.pdf}
+\caption{Split-edge gauging adapter. Logical-support data vertices are dark blue; a gauge qubit is placed on each edge (half-rung qubits shown as open circles). Green dummy vertices label the $b$ remote $X$ checks. A cross-module cycle (orange) labels a remote $Z$ check. Each remote check consumes one Bell pair. Local data and flux checks outside the support graph are not shown.}
+\label{fig:adapter}
+\end{figure}
+
+Let $G$ be the vertex-edge incidence matrix, $D$ select the logical-support data qubit at each actual vertex (zero for dummy vertices), and $H_X,H_Z$ the block-diagonal original checks. The even intersection of each original $Z$ check with $L$ permits a local deformation matrix $M$ satisfying $MG^\top=H_ZD^\top$. Let $N$ generate the cycle space, allowing redundant rows. The merged CSS code has checks
+\begin{equation}
+ \widetilde H_X=\begin{bmatrix}H_X&0\\D&G\end{bmatrix},\quad
+ \widetilde H_Z=\begin{bmatrix}H_Z&M\\0&N\end{bmatrix}.
+ \label{eq:merged}
+\end{equation}
+Their commutation follows from $NG^\top=0$. The product of the Gauss operators equals $L$. Starting gauge qubits in $\ket{0}$, repeating merged-code measurements, and finally measuring those qubits in $Z$ realizes the desired joint logical measurement. A spanning tree computes the ungauging frame on the original data \cite{gauging}. For a path seam operated for $T$ rounds the number of shared Bell pairs is exactly
+\begin{equation} C=(2b-1)T.\label{eq:cost}\end{equation}
+The count assumes every cross-check is measured by the gadget below, and excludes heralding attempts, retries, and local resource consumption.
+
+\subsection{Bell basis as a physical control}
+An $X$-type remote check uses a shared $\ket{\Phi^+}$ ancilla, each half controlling local CNOTs into its part of the check, followed by $X$ readout and product of the two results. For a $Z$-type remote check, local data control CNOTs into the Bell ancilla halves, which are measured in $Z$. A Pauli error on the shared Bell state can be represented by a Pauli on the first half. Its two binary components have complementary effects: one propagates a Pauli to the relevant data support, and one flips the check parity. Because $(H\otimes H)\ket{\Phi^+}=\ket{\Phi^+}$, the optional local rotation exchanges those components but does not alter the ideal interaction.
+
+\begin{table}[ht]
+\centering
+\caption{Effect of a lab-frame Bell phase error before optional Hadamards. The bit component has the complementary effect in each row and a $Y$ error has both effects. ``Data'' includes a whole half-cycle for a remote flux check.}
+\begin{tabular}{llll}\toprule
+Remote check & Unrotated Bell & Rotated Bell & Sector of unrotated/rotated fault\\\midrule
+$X$ Gauss & outcome flip & $X$ data & $Z/X$\\
+$Z$ flux & $Z$ data & outcome flip & $Z/X$\\\bottomrule
+\end{tabular}
+\end{table}
+Every binary schedule is therefore specified by subsets of Bell locations at which to apply two Hadamards (one per module). Both primitives are independent of the host CSS code. The number of Bell pairs, number of measurement rounds, merged checks, and ideal logical operation are identical across schedules. In the circuit simulations the Hadamards are explicitly noisy; the link-only analysis takes all local operations ideal.
+\FloatBarrier
+
+\section{The communication-fault detector code}
+\label{sec:seam}
+\subsection{Reduction for arbitrary connected rung graph}
+Assume first ideal local operations, gauge preparation and final readout. We analyze faults on the Bell pairs only. In each round, denote the amplitude of the Bell fault which propagates $X$ on the first half-rung by $u_{t,i}$, and its outcome-error component by $m_{t,i}$. For a remote cycle indexed by an edge of $\Gamma$, let $v_{t,e}$ be the $Z$-check outcome-error component, and $a_{t,e}$ the component propagating the first-module half-cycle of $Z$ errors. Binary errors in the same Pauli may be correlated, but the two marginal component processes each have independent locations.
+
+Let $B_\Gamma$ be the edge--vertex incidence matrix over $\F$. The accumulated $X$ gauge errors $e_t$ obey
+\begin{equation}
+ e_t=e_{t-1}\xor u_t,\quad e_0=0,\quad
+ y_t=B_\Gamma e_t\xor v_t,\quad y_f=B_\Gamma e_T.\label{eq:xprocess}
+\end{equation}
+The last equality is the exact relative parity from ideal gauge readout. All $X$-sector link-only logical actions, modulo detector values, are represented by a reference bit of $e_T$. Indeed, the undetectable all-rung cut equals $L_A$ modulo Gauss operators. A $Z$ half-cycle has nontrivial Gauss boundary only at its two dummy vertices, so the consecutive dummy outcomes obey
+\begin{equation}
+ s_t=m_t\xor m_{t+1}\xor B_\Gamma^\top a_t,\qquad 1\le t<T.\label{eq:zprocess}
+\end{equation}
+The $Z$-sector logical is $\bigoplus_i m_{1,i}$, the incorrect initial outcome product in this sector. The immediately following $Z$ half-cycle errors influence the next Gauss round; a last-round half-cycle has no link-only detector or logical effect. These statements follow by commuting the propagated $Z$ operator through the original and Gauss checks and noting that gauge $Z$ readout is unchanged. All local original checks and entirely local flux checks are unaffected by link faults, up to changes inferable from Eqs.~\eqref{eq:xprocess}--\eqref{eq:zprocess}. We also verify the exact row spaces and observable quotient against a physical Clifford circuit in Sec.~\ref{sec:circuit}.
+
+\subsection{Planar duality for a path seam}
+Take $\Gamma$ to be the path with $b$ vertices. Index rounds by $t=0,\ldots,T-1$ and rungs by $i=0,\ldots,b-1$. In Eq.~\eqref{eq:xprocess}, replace cumulative observations by successive differences, including the initial known and final ideal difference. The $X$-sector detector matrix $D_X$ is the incidence matrix of a rectangular graph with internal vertices $(t,k)$, $0\le t\le T$, $0\le k<b-1$. It omits left and right boundary rows. Each $u_{t,i}$ is a horizontal edge between the adjacent detector vertices (a boundary when $i=0$ or $i=b-1$); each $v_{t,k}$ is a vertical edge from $(t,k)$ to $(t+1,k)$. The last vertical edges terminate at isolated detector leaves and cannot belong to a nontrivial path. The $X$ observable $\ell_X$ counts left-boundary edges modulo two. Likewise, Eq.~\eqref{eq:zprocess} gives $D_Z$ as the incidence matrix of the dual rectangular graph with internal vertices $(t,i)$, $0\le t<T-1$, $0\le i<b$. Here $m_{t,i}$ is vertical, crosses $u_{t,i}$ in the primal graph, and can terminate on a top or bottom boundary. The half-cycle fault $a_{t,k}$ is horizontal and crosses $v_{t,k}$. The $Z$ observable $\ell_Z$ counts top-boundary edges modulo two. Each Bell location corresponds to a primal and dual edge (or a dual trivial edge in the terminal layer).
+
+Direct incidence identities give
+\begin{equation}
+ D_XD_Z^\top=0,\quad D_X\ell_Z^\top=D_Z\ell_X^\top=0,\quad
+ \ell_X\ell_Z^\top=1.
+ \label{eq:orthog}
+\end{equation}
+Connectedness to the omitted boundaries implies both incidence matrices have full row rank. Since
+\begin{equation}
+ (2b-1)T-(T+1)(b-1)-(T-1)b=1,
+\end{equation}
+the communication-fault problem is an abstract one-logical-qubit CSS detector code on the $C$ Bell locations. The quotient describes the syndrome and logical action of communication faults. Setting all binary marginal priors equal, the two restricted decoding problems are exchanged by transposition of the seam, so their minimum undetectable nontrivial fault weights are $b$ and $T$.
+\FloatBarrier
+
+\section{Optimal spacetime tailoring in the pure-phase limit}
+\label{sec:pure}
+Suppose each Bell pair independently suffers a phase error with probability $q<1/2$ and otherwise is perfect, and all local operations are perfect. A binary basis schedule chooses a set $S$ of Bell locations to rotate by $H\otimes H$. At locations in $S$ the dominant fault contributes solely to the $X$ sector; at all other locations it contributes solely to the $Z$ sector. No Bell location is used twice. We use the classical repetition ambiguity function
+\begin{equation}
+ \R_w(q)=\sum_{j>w/2}\binom{w}{j}q^j(1-q)^{w-j}
+ +\tfrac12\mathbf 1_{w\ \mathrm{even}}\binom{w}{w/2}[q(1-q)]^{w/2},\quad \R_0(q)=\tfrac12.
+ \label{eq:rep}
+\end{equation}
+This is the Bayes error when a binary error string is known only up to complement; it is nonincreasing in $w$ for $q<1/2$.
+
+\subsection{Optimal product Clifford frames}
+A unitary $U\otimes U^*$ preserves $\ket{\Phi^+}$, where the star denotes complex conjugation in the computational basis. A one-qubit Clifford $U$ can take the lab phase axis to any Pauli axis. For example, $U=SH$, $S=\operatorname{diag}(1,i)$, maps $Z$ to $Y$, and the other half receives $S^\dagger H$. A $Y$ error flips both components associated with its Bell location. The two detector records then carry information about the same physical event. A \emph{frame} specifies the image of the phase axis at each location before the check begins. Signs and permutations of equally likely minority Paulis have no effect in our model.
+
+\begin{theorem}[Optimal Clifford frame for the path seam]\label{thm:three}
+Let $b,T\ge2$. Fix the split-edge path gadget, ideal local operations and independent phase flips with probability $0<q<1/2$. Among all predetermined product Clifford frames preserving the ideal Bell state at each location, the minimum failure probability under joint decoding is
+\begin{equation}
+ P^{\star}_{\mathrm{Cliff}}=\R_N(q),\qquad N=bT+(b-1)(T-1)=C-(b-1).
+ \label{eq:cliff}
+\end{equation}
+A frame and a maximum-likelihood decoder attaining this value each take $O(bT)$ operations to construct or apply.
+\end{theorem}
+\begin{proof}
+The last $b-1$ flux locations have no dual signature. Their primal components are individually known from the terminal leaves, so their contributions can be subtracted. They supply independent information about their own errors only. The remaining $N$ active locations have a one-logical-qubit CSS check space $V$ of dimension $N-1$ in the binary symplectic Pauli space $\F^{2N}$, by the incidence identities above after deleting the leaves. Write $A$ for the subspace spanned by one allowed Pauli axis at each active location. It is maximal isotropic, so $A^\perp=A$. Let $j=\dim(V\cap A)$. The commutation pairing between $V$ and $A$ has rank $N-1-j$, by taking its kernel on the $V$ side. Its kernel on the $A$ side therefore has dimension $1+j$. Thus $A\cap V^\perp$ contains a logical fault outside $V$. Choose such a fault with support $W$, $|W|=w\le N$. Reveal the physical error up to translation by that fault. Every remaining pair of hypotheses has the same detectors and different logical classes. The optimal error for this more informative experiment is $\R_w(q)\ge\R_N(q)$.
+
+To attain the bound, take the primal winding path in Theorem~\ref{thm:optimal}. Assign $X$ to its $(b-1)(T-1)$ flux locations. Assign $Y$ to its $b$ Gauss locations, one in each rung column. Assign $Z$ to all remaining Gauss locations and to the terminal fluxes. In the primal detector record, a zero syndrome forces a common bit on the entire winding path. In the dual record the only edges are the $b$ straight time strings, one per column, so each string also carries a constant bit. The $Y$ at the intersection equates each column bit to the path bit. These constraints cover every active location. The only nonzero zero-syndrome pattern is the all-ones vector, whose primal logical parity is odd because the winding path meets the left boundary once. For an arbitrary syndrome, propagate the known adjacent-bit differences along the path and each column, first setting one reference bit to zero. The two possible strings are the result and its complement. Choosing the more probable one gives Eq.~\eqref{eq:cliff}.
+\end{proof}
+
+This proof also covers independent, site-dependent phase rates $q_i$. For a support $W$ the genie risk is $\frac12\sum_e\min\{p_W(e),p_W(\bar e)\}$ with the product prior on $W$. Extending $W$ adds an observation to the corresponding binary hypothesis test and can only reduce its risk. The construction attains the all-active-sites expression by using calibrated log odds to compare the two strings. For equal rates at $b=T=6$, the 66 supplied Bell pairs contribute 61 active locations. At $q=.10$ the exact risk is $1.10\times10^{-15}$, compared with $6.85\times10^{-9}$ for the optimal binary frame. Both numbers assume ideal local operations and exactly zero transverse error.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.96\linewidth]{figures/clifford.pdf}
+\caption{(a) Each vertical dual string shares one physical phase-fault bit with the winding primal path. The dot marks that Bell location. Independent detector differences on either side determine all active bits up to one complement. (b) When transverse errors are present, complete joint likelihood sums on a $3\times3$ seam at $q=.1$ give a crossover at $1-\phi\simeq0.00215$. The preferred frame depends on the error distribution.}
+\label{fig:coupled}
+\end{figure}
+
+\paragraph{Width parity in the uniform $YZ$ frame.}
+For comparison, choose $Y$ on every Gauss check and $Z$ on every flux check. At odd width, all $bT$ Gauss errors are determined up to a single complement. At even width, $b$ faults in the first round and $b/2$ alternating flux faults can already flip a logical output undetected. These are exact minimum logical weights for pure dephasing. Changing one interior column of flux checks to $X$ splits the width into two odd components and raises the minimum weight from 18 to 66 on a $12\times12$ seam. Appendix~\ref{app:parity} derives the formula for all rectangular seams and tests its finite-bias consequences.
+
+
+\section{Finite bias: analytical comparator and optimization}
+\subsection{A bound against arbitrary uniform-schedule decoders}
+Parameterize the Bell-diagonal noise by total infidelity $q$ and phase fraction $\phi$,
+\begin{equation}
+ p_Z=q\phi,\quad p_X=p_Y=q(1-\phi)/2,\quad
+ r_h=p_Z+p_Y=q(1+\phi)/2,\quad r_l=p_X+p_Y=q(1-\phi).
+ \label{eq:bias}
+\end{equation}
+The phase-to-other-error bias ratio is $\phi/(1-\phi)$, and depolarizing noise corresponds to $\phi=1/3$. At finite bias the two marginal error bits of a given pair can be correlated, so comparison to separate decoders alone would not establish a fundamental advantage. We derive a genie bound that holds even for joint decoding.
+
+\begin{proposition}[Uniform joint-decoder lower bound]\label{prop:bound}
+For any of the four uniform binary basis choices and any decoder of the link-only problem at the parameters of Eq.~\eqref{eq:bias}, the operation failure risk is at least
+\begin{equation}
+ P_{\rm uniform}^{\rm joint}\ge L_{\rm unif}=\min\{\B_T(\widehat{\R}_b),\B_b(\widehat{\R}_T)\},\qquad
+ \widehat{\R}_w=\sum_{j=0}^{w}\binom{w}{j}r_l^j(1-r_l)^{w-j}\R_{w-j}\left(\frac{q\phi}{1-r_l}\right).
+ \label{eq:genie}
+\end{equation}
+\end{proposition}
+\begin{proof}
+If $h_X=1$, then all $b$ Gauss Bell locations in a fixed round have dominant amplitude error and form an undetectable $X$ logical string. These $T$ row strings are disjoint and affect the same logical. If $h_X=0$, then each rung's $T$ Bell measurement-error locations form an undetectable $Z$ logical string; the $b$ column strings are disjoint. Reveal all errors outside the selected strings and the minority component at each string location, along with the dominant string pattern up to complement. A dominant error conditional on minority component zero has probability $q\phi/(1-r_l)$; conditional on minority one it is fair, because $p_X=p_Y$. Given $j$ fair positions the relevant likelihood ratio depends on the remaining $w-j$ positions only. Averaging yields $\widehat{\R}_w$. The ambiguities from disjoint strings are independent and the logical action is their parity, giving $\B_T(\widehat{\R}_b)$ or $\B_b(\widehat{\R}_T)$ respectively. Revealing the minority component makes the bound valid even against a decoder exploiting all cross-sector information. Revealing all additional independent local faults also preserves the lower bound for the same uniform noisy circuit provided the link signatures are unchanged.
+\end{proof}
+
+\subsection{Finite-bias separation}\label{sec:cert}
+At $q=.10$ on a $6\times6$ interface, one explicit nonuniform binary frame achieves at most $2.213\%$ joint failure at $\phi=.95$, against a lower bound of $4.340\%$ for all four uniform binary frames. At $\phi=.99$ the corresponding upper and lower bounds are $0.391\%$ and $4.801\%$. The constructive bound counts all simple logical paths of each marginal graph and includes half weight for exact likelihood ties. Appendix~\ref{app:binary} gives the proof and path counts.
+\subsection{The effect of transverse faults on Clifford frames}
+For any fixed full-support Bell Pauli distribution let $m=\min\{p_X,p_Y,p_Z\}>0$ and $p_0=1-q$. Every product Clifford frame admits a straight logical Pauli string of weight $w=\min(b,T)$ in the unrestricted Pauli alphabet. Reveal all faults outside that string and reveal the on-string pattern up to translation by its logical Pauli. In the resulting expression for binary ambiguity, retain only the configurations that are identity or the specified Pauli on each edge. Each specified Pauli has probability at least $m$. This gives a decoder-independent bound
+\begin{equation}
+ P_{\rm fail}\ \ge\ (p_0+m)^w\R_w\!\left(\frac{m}{p_0+m}\right).
+ \label{eq:finiteconverse}
+\end{equation}
+In particular $-\log P_{\rm fail}=O(d)$ for square seams at any fixed positive minority probability and fixed $0<q<1/2$. At pure bias Theorem~\ref{thm:three} instead gives $-\log P_{\rm fail}=\Theta(d^2)$. These asymptotics concern communication faults only.
+
+Small seams permit direct joint maximum-likelihood comparison to \emph{all nine} frames constant within each check type. We propagate probability mass over the joint syndrome and two logical bits at each Bell location, then select the most likely logical class separately for every syndrome. At $q=.1$, the pure-optimal frame on a $3\times3$ seam crosses the best uniform Clifford frame near $\phi=.99785$ (Fig.~\ref{fig:coupled}). At $\phi=.95$ its error is $2.6762\%$ and the best uniform frame gives $1.8890\%$. A nonuniform frame selected at finite bias gives $1.5913\%$. At $\phi=.99$ the global optimum is $0.499883\%$ against $0.639419\%$ for the best uniform frame.
+
+To certify optimality, enumerate the $3^{13}=1{,}594{,}323$ assignments to all active sites. Reflections permute the detector and logical classes up to syndrome-dependent relabeling; transposition also exchanges the primal and dual axes. These transformations preserve joint maximum-likelihood risk, leaving 201,231 canonical representatives of the square. For each representative, accumulate integer joint syndrome/class masses with site weights $(360,38,1,1)$ at $\phi=.95$ and $(1800,198,1,1)$ at $.99$ in the order identity, dominant, and two transverse axes. Sum the total mass minus the largest logical mass separately for each syndrome. There is one minimizing symmetry orbit at each bias. The two exact minimum risks are $0.0159127233868\ldots$ and $0.00499882969777\ldots$. Direct enumeration with and without symmetry reduction agrees on the two smaller test geometries at $.95$. The full fractions, best masks and site order are supplied. Table~\ref{tab:jointflag} gives a separate comparison of all nine uniform choices for $6\times6$.
+
+\section{Circuit-level validation on bivariate bicycle memories}
+\label{sec:circuit}
+\subsection{Code instances and extraction circuit}
+We use the BB matrices \cite{bravyi} with $x=C_\ell\otimes I_m$, $y=I_\ell\otimes C_m$, $A=x^3+y+y^2$, $B=y^3+x+x^2$, $H_X=[A\mid B]$, $H_Z=[B^\top\mid A^\top]$. For $(\ell,m)=(6,6)$ the code is $[[72,12,6]]$; for $(12,6)$ it is $[[144,12,12]]$. We use left-support logicals of weights six and twelve, respectively (explicit indices in App.~\ref{app:validation}). The original $Z$ checks meeting the logical support have even support there, in fact weight two, so local graph edges implement their deformations. An exhaustive cut computation certifies relative expansion at least one for the distance-six adapter. The raw distance-twelve support graph has a cut bottleneck; a greedy local augmentation adds four edges in each module, verifiably giving local expansion at least one, maximum local support graph degree four, and no additional shared Bell pairs. Hence both final adapters preserve their static code distance by Eq.~\eqref{eq:exp}. We include the overwide $b=8,T=9$ distance-six design as a finite-resource comparison. The merged system encodes 23 logical qubits in all designs.
+
+In the compact circuit, every local check has one ancilla and every remote check has two Bell-state ancillas. We schedule the $X$ and $Z$ extraction subrounds separately and edge-color the bipartite interaction graph for parallel CNOT layers. The schedule is held fixed across basis variants. State preparations, readouts, disjoint idle slots and all local single- and two-qubit Clifford gates are faulty. Two-qubit faults are independent exclusive uniform nonidentity Paulis with probability $p$, single-qubit gate and idle faults are uniform nonidentity Paulis with probability $p$, and resets/readouts have binary errors with probability $p$. The experiment starts in the ideal input codespace, initializes gauge qubits noisily, performs $T$ noisy merged rounds and noisy gauge readout, then uses ideal final original-code check and logical readout boundaries. Bell states are available at the extraction rounds (neither waiting-time noise nor generation failures beyond the Bell channel are modeled). The historical compact benchmarks absorb pair rotations into ancilla preparation. The matched experiments below charge each rotation layer and all simultaneous idles in both circuits. 
+
+The compact circuit has an undetected three-gate-fault logical. A verified-cat alternative assigns a separate ancilla to every data interaction and checks adjacent local cat members before coupling to data. A second alternative places a single flag on each high-weight syndrome ancilla. Both retain all flag records. Section~\ref{sec:flagged} certifies their finite circuit distances and compares their costs.
+
+We use the flagged schedule for the main circuit experiments. It has a certified fault distance of six and requires 1,728 more CNOTs per operation than the compact schedule. Appendix~\ref{app:compact} gives the compact benchmarks and their timing convention.
+\subsection{A distance-six flagged extraction circuit}\label{sec:flagged}
+A syndrome ancilla that interacts with six data qubits can spread one Pauli fault to several of them. We add one verification qubit to each local syndrome ancilla, or local half of a remote ancilla, that interacts with six or more data qubits. For an $X$ check we prepare the flag in $\ket{0}$ and use the syndrome ancilla as the control of two CNOTs into the flag, one before its first data interaction and one after its last. The flag's $Z$ readout enters the detector record. For a $Z$ check we exchange the bases and reverse the CNOTs. The two couplings cancel in the ideal operation. A propagating fault between them can change the flag. This uses the standard flag principle \cite{flag}; the distance claim below depends on the complete circuit, including faults in the flag gadgets.
+
+\begin{proposition}[Finite circuit distance]\label{prop:circuitdistance}
+For the specified six-round, six-rung surgery on $[[72,12,6]]$ memories, both the verified-cat and the flagged extraction circuits have circuit fault distance exactly six at the stated ideal input and output boundaries. The flagged circuit uses 432 allocated qubits, 7,824 CNOTs and 66 Bell pairs. The verified-cat circuit uses 1,108 allocated qubits, 21,036 CNOTs and 66 pairs.
+\end{proposition}
+\begin{proof}
+For each CSS projection, form one column $(h,o)$ per elementary Pauli alternative, consisting of its detector signature and logical action. Merge identical columns. Dropping the restriction on simultaneous alternatives at one location gives a superset of physically admissible configurations. If a set of at most five physical faults is undetected and changes any logical output, one projection contains at most five distinct columns with detector sum zero and observable sum nonzero.
+
+The certificate searches for an inclusion-minimal such set. It has a root column with nonzero observable. Its smallest-index such root suffices. While the partial detector sum is nonzero, choose one odd detector. Some unused column of every completion must touch it, so branch over all such columns. A zero-detector, zero-observable proper subset can be removed, and cannot occur in a minimal witness. At the last step a hash lookup selects candidates and an exact set equality checks the entire detector vector. This exhausts the cases through the weight cutoff. The reproducibility archive includes source, column-set fingerprints and the six physical idle faults exhibiting the matching upper bound. The solver also agrees with direct subset enumeration on 50 small random instances.
+
+The flagged circuit has 6,450 and 6,405 distinct nonzero projected columns. Neither projection admits a witness of weight at most five. The verified-cat circuit has 12,474 and 12,661 columns and passes the same test. Six $X$ faults on a minimum-weight output logical have zero joint detector record and nonzero joint logical action in either circuit. Regenerating all elementary columns after the tested Bell rotations and additional idle layers gives the same projected column sets in the flagged circuit. More generally, a noisy local Clifford layer confined to a freshly prepared Bell pair can only permute or duplicate the Pauli signatures already present there. Data idles within that layer duplicate adjacent idle signatures, and syndrome-ancilla idles before interaction duplicate preparation faults or have zero effect.
+\end{proof}
+
+For the twelve-round, twelve-rung flagged circuit on $[[144,12,12]]$ memories, there are 896 allocated qubits, 32,472 CNOTs and 276 Bell pairs. A weight-twelve physical witness exists. The larger calculation bounds its circuit distance as $\largedistancebound$; the exact value is open.
+
+\subsection{Joint inference and noisy Clifford-frame comparison}\label{sec:jointbench}
+The two marginal decoders discard information when the same Bell Pauli affects both records. For a path, an exact joint recursion retains the previous accumulated rung errors $e\in\F^b$ and the current Gauss outcome-error string $m\in\F^b$. Initialize the mass at $e=0$ for every $m$, with its prior supplied by the first transition. In round $t$, for each rung sum over its amplitude bit $u_i$ with joint local weight $P(u_i,m_i)$ and toggle $e_i$ by $u_i$. The observed flux record fixes $v=y_t\oplus B e$. For each flux edge $j$, sum over its transverse bit $a_j$ with weight $P(v_j,a_j)$ and toggle the adjacent two bits of $m$ when $a_j=1$. Finally XOR the observed $s_t$ to obtain $m_{t+1}$. In the last round, marginalize over the flux transverse bits and impose the terminal relative parity. The output class is specified by $e_{T,0}$ and $\operatorname{parity}(m_T)\oplus\bigoplus_{t<T}\operatorname{parity}(s_t)$, since all edge boundaries have even weight. The algorithm takes $O(Tb4^b)$ time and $O(4^b)$ working memory per syndrome. Direct joint convolution on small rectangles reproduces the four normalized class probabilities.
+
+Table~\ref{tab:jointflag} compares all nine frames uniform within check type. A two-letter frame gives the image of the lab phase axis on Gauss and flux checks, in that order. $ZX$ is the measurement-only binary frame. $YY$ makes a phase error contribute to both records at every active check. The link-only column averages the optimum posterior loss $1-\max_jP(j\mid s)$ over independently sampled records. In the physical comparison we use the same flagged geometry for every design, charging each Hadamard or phase gate and charging idles on the other active qubits during each rotation layer. Two separate BP--OSD candidates supply an inferred non-link correction. We hold that estimate fixed and apply the joint seam recursion to the remaining record using the Bell prior. Misattribution of local faults to link-equivalent signatures and errors in the local estimate can both affect this decoder. The reported physical observable is a union over all 48 output actions.
+
+\begin{table}[htbp]\centering\small
+\caption{Six-rung, six-round surgery at $q=.10$, $\phi=.95$. Link-only errors are percentages with one Monte Carlo standard error. For the flagged circuit, $p=5\times10^{-4}$ and entries are observed percentages with 95\% Wilson intervals. The 8,000-shot runs use new seeds. The five-check design was chosen in a separate link-only search.}\label{tab:jointflag}
+\begin{tabular}{lrrrr}\toprule
+Frame & Link-only (\%) & Records & Flagged, 2,000 shots & Flagged, 8,000 shots\\\midrule
+$ZX$ & 4.602 $\pm$ 0.156 & 6,000 & 8.35 [7.22, 9.64] & 8.23 [7.64, 8.85] \\
+$XZ$ & 4.824 $\pm$ 0.161 & 6,000 & 10.55 [9.28, 11.97] & --- \\
+$XX$ & 11.567 $\pm$ 0.182 & 6,000 & 17.50 [15.90, 19.23] & --- \\
+$ZZ$ & 11.856 $\pm$ 0.182 & 6,000 & 16.50 [14.94, 18.19] & --- \\
+$XY$ & 5.014 $\pm$ 0.163 & 6,000 & 10.00 [8.76, 11.39] & --- \\
+$ZY$ & 5.022 $\pm$ 0.162 & 6,000 & 10.25 [9.00, 11.66] & --- \\
+$YX$ & 0.339 $\pm$ 0.033 & 6,000 & 6.90 [5.87, 8.10] & --- \\
+$YZ$ & 0.330 $\pm$ 0.034 & 6,000 & 5.20 [4.31, 6.26] & 5.93 [5.43, 6.46] \\
+$YY$ & 0.157 $\pm$ 0.007 & 60,000 & 7.15 [6.10, 8.36] & 6.65 [6.12, 7.22] \\
+Nonuniform binary & 0.611 $\pm$ 0.015 & 60,000 & 6.10 [5.13, 7.24] & 6.29 [5.78, 6.84] \\
+Pure-optimal Clifford & 1.417 $\pm$ 0.070 & 6,000 & 7.30 [6.24, 8.52] & --- \\
+Five diagonal flux checks & 0.121 $\pm$ 0.007 & 60,000 & --- & 6.39 [5.87, 6.94] \\
+\bottomrule
+\end{tabular}\end{table}
+
+The choice preferred with ideal local operations changes once gates, idles and finite decoding enter. On independent link-only samples, $YY$ gives $0.157\%$ mean failure and the finite-bias binary mask gives $0.611\%$. Changing the five active diagonal flux locations from $Y$ to $X$ gives $0.121\%$. This last frame was selected by screening a finite collection of boundary and bulk changes, then evaluated on fresh records. In the flagged circuit its observed rate is $6.39\%$. The $YZ$ uniform frame gives $5.93\%$ and the binary mask gives $6.29\%$, with overlapping intervals. Against measurement-only $ZX$, the independent $YZ$ confirmation reduces failure from 658 to 474 per 8,000 operations.
+
+\paragraph{Independent circuit replication.}
+We export explicit CSS state preparation, syndrome and flag measurements, idle and gate noise, and commuting terminal observables to Stim 1.16.0 \cite{stim}. The two compatible terminal bases are tested in separate runs. In all eight frame/basis combinations, Stim accepts the ideal detectors and observables as deterministic. A second test assigns a distinct pseudorandom probability to each elementary single-wire $X$ or $Z$ basis fault (four basis faults for two-qubit gates), and combines probabilities for faults with identical signatures. Stim and the native backward propagator agree on the complete signature sets and their aggregated probabilities to within $1.8\times10^{-17}$. This test covers 97,476--107,124 elementary inputs per experiment across $ZX$, $YY$, the binary mask and the pure-optimal frame. Separate 3,000-shot samples from each simulator exercise the physical depolarizing and Bell channels with mutually exclusive Pauli alternatives. Basis-specific counts and seeds are archived; they do not measure the union of incompatible terminal bases within a single Stim run.
+\subsection{Fault isolation and full-detector decoding}
+Switching off local faults tests whether the noisy-circuit construction recovers the link problem. The four Bell-only counts in Table~\ref{tab:isolation} are compatible with the independent posterior estimates in Table~\ref{tab:jointflag}. In particular the same $YZ$ frame that gives $5.93\%$ with both noise sources gives seven failures in 4,096 with ideal local operations. Switching off Bell noise instead gives a frame-dependent local contribution because the physical rotations require different numbers of noisy gate and idle layers. Neither control alone determines the mixed-channel error.
+
+\begin{table}[htbp]\centering\small
+\caption{Flagged $6\times6$ circuit with one noise source active at a time. Each cell uses 4,096 shots. For Bell-only trials $q=.10$, $\phi=.95$, and the decoder applies exact joint seam inference. For local-only trials $p=.0005$ and the decoder applies five full-detector BP iterations with OSD-0 fallback. Percentages carry pointwise 95\% Wilson intervals.}\label{tab:isolation}
+\begin{tabular}{lrrrr}\toprule
+ & \multicolumn{2}{c}{Bell only ($p=0$)} & \multicolumn{2}{c}{Local only ($q=0$)}\\
+Frame & Failures & Error (\%) & Failures & Error (\%)\\\midrule
+ZX & 190 & 4.64 [4.04, 5.33] & 60 & 1.46 [1.14, 1.88] \\
+YZ & 7 & 0.17 [0.08, 0.35] & 86 & 2.10 [1.70, 2.59] \\
+YY & 7 & 0.17 [0.08, 0.35] & 75 & 1.83 [1.46, 2.29] \\
+Binary mask & 28 & 0.68 [0.47, 0.99] & 74 & 1.81 [1.44, 2.26] \\
+\bottomrule
+\end{tabular}\end{table}
+
+For comparison with conditional seam inference, we decode all detectors simultaneously. Each independent Pauli generator is one hyperedge carrying its complete detector and output mask, including both CSS sectors for a $Y$ generator. The syndrome model has 53,028 distinct nonzero signatures on the smaller flagged circuit. Its probabilities reproduce the categorical physical channel exactly (Appendix~\ref{app:jointdem}). Normalized min-sum BP estimates likely faults, and an order-zero reliability-ordered elimination solves any outstanding syndrome. This is a configuration decoder. Exact seam inference instead sums the probabilities of configurations in each candidate logical class, conditional on the estimated local contribution.
+
+The two algorithms sometimes correct different shots. Across two fresh 1,024-shot flagged $YZ$ replicates, the five-iteration full-detector decoder failed 160 times, and the conditional decoder failed 104 times on those identical shots. They failed together on 45. Adding a shared $Y$ hyperedge therefore does not by itself reproduce the conditional decoder's gain. Appendix~\ref{app:jointdem} gives all twelve paired frame comparisons. Table~\ref{tab:largediag} reports independent confirmations at both circuit sizes with local and Bell noise active. In the five-iteration distance-twelve experiment both frames failed 184 times in 4,096 shots; the difference estimate is zero, with an approximate independent-binomial 95\% interval of $\pm0.90$ percentage points. Every shot at that setting reached the OSD stage. At a 35-iteration cap, the distance-six counts were 384 ($ZX$) and 246 ($YZ$) in 4,096 trials per frame. Repeating the 35-iteration comparison at distance twelve gave 95 and 97 failures in 2,048 trials per frame.
+
+\begin{table}[htbp]\centering\small
+\caption{Flagged full-detector decoding at $q=.10$, $\phi=.95$, $p=.0005$, $b=T=d$. Each row fixes the shot budget separately for each frame before the run. Percentages include pointwise 95\% Wilson intervals. The distance label $d$ denotes the memory code.}\label{tab:largediag}
+\begin{tabular}{rrrrlrl}\toprule
+$d$ & BP cap & Shots/frame & ZX failures & ZX (\%) & YZ failures & YZ (\%)\\\midrule
+12 & 5 & 4,096 & 184 & 4.49 [3.90, 5.17] & 184 & 4.49 [3.90, 5.17] \\
+12 & 35 & 2,048 & 95 & 4.64 [3.81, 5.64] & 97 & 4.74 [3.90, 5.74] \\
+6 & 35 & 4,096 & 384 & 9.38 [8.52, 10.31] & 246 & 6.01 [5.32, 6.78] \\
+\bottomrule
+\end{tabular}\end{table}
+
+The historical compact ($3.46\%$) and flagged ($6.29\%$) binary results used different idle charges and different seam decoders. Holding the rotation timing and decoder fixed, the compact schedule gives 42 failures per 1,024 operations and the flagged schedule 66 per 1,024 using joint seam inference. Five-iteration full-detector decoding of the same samples gives 44 and 89. The flags add 1,728 CNOTs plus preparation, readout and idle locations while detecting low-weight hooks. Thus the smaller observed error of the compact schedule at this operating point is compatible with its three-fault witness. The matched comparison measures the net effect of the entire flag schedule.
+
+\subsection{Paired frame comparisons at memory distance twelve}
+We compared the two frames on matched physical fault draws on the augmented flagged $12\times12$ circuit. The two arms share the categorical fault draw at each common circuit operation, including the laboratory Pauli at each Bell location. The rotation layers may differ. We match corresponding single-qubit depolarizing locations and draw faults for unmatched locations independently. This coupling preserves the categorical circuit noise law of each arm. The decoder sees only the syndrome of its own arm.
+
+\begin{table}[htbp]\centering\small
+\caption{Paired distance-twelve comparisons at $q=.10$ and $\phi=.95$. The Bell-only runs use $p=0$, the lower local rate is $p=10^{-4}$, and the nominal rate is $p=5\times10^{-4}$. The first three rows use five full-detector BP iterations followed by OSD-0 if necessary. The last two rows reprocess the first row's Bell-only records. Discordant counts list failures unique to $ZX$ followed by failures unique to $YZ$. The final column gives two-sided exact McNemar $p$-values before multiplicity correction.}\label{tab:paired12}
+\begin{tabular}{lrrrrr}\toprule
+Setting & Pairs of shots & $ZX$ & $YZ$ & Discordant & $p$-value\\\midrule
+Bell only, physical & 4,096 & 49 & 25 & 49/25 & 0.007084 \\
+Lower local rate & 4,096 & 50 & 20 & 50/20 & 0.0004403 \\
+Nominal, both sources & 8,192 & 411 & 365 & 367/321 & 0.08616 \\
+Bell only, physical (20 iterations) & 4,096 & 27 & 27 & 27/27 & 1 \\
+Bell only, canonical (20 iterations) & 4,096 & 24 & 2 & 24/2 & 1.049e-05 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $p=10^{-4}$, the matched comparison gives 50 versus 20 failures in 4,096 shots, or $1.22\%$ versus $0.49\%$. The two-sided exact test passes a Bonferroni correction over the three five-iteration settings. This establishes a distance-twelve gain at the lower local error rate for the specified circuit and decoder.
+
+At the nominal local rate, $ZX$ failed in 411 of 8,192 trials and $YZ$ in 365, corresponding to $5.02\%$ and $4.46\%$. The estimated gain is $0.56$ percentage points. Its conservative pointwise $95\%$ interval runs from $-0.18$ to $1.39$ percentage points. We form the interval by multiplying simultaneous Clopper--Pearson bounds on the discordance probability and the conditional excess of $ZX$ failures among discordances. The matched data exclude a gain as large as the distance-six point estimate under this decoder, while the interval includes zero.
+
+For Bell-only faults, linear row reduction maps the full circuit record to the canonical seam record. The canonical rows have the same span on the Bell columns as the original detector rows. The canonical logical bits recover the two independent physical logical changes on the null space of these detector rows. This makes the operation-failure labels equivalent on Bell-only trajectories. With twenty BP iterations on identical Bell-only faults, the physical detector graph gives 27 failures for each frame, whereas the canonical graph gives 24 for $ZX$ and two for $YZ$. The BP iteration cap and detector representation therefore affect the observed Bell-only gain.
+Rebuilding the canonical graph from the original consolidated physical fault columns, keeping their order and probabilities, gives the same counts. This control isolates the detector-coordinate dependence from a change in the fault list.
+
+\paragraph{Independent nominal-rate confirmation.}
+At the nominal operating point we ran a fresh fixed budget of 7,168 paired shots with the original full-detector decoder. The counts were 331 for $ZX$ and 314 for $YZ$, with 289 $ZX$-only and 272 $YZ$-only failures. The gain was $0.24$ percentage points, with a conservative pointwise $95\%$ interval $[-0.57,1.08]$ points and exact paired $p=.499$.
+
+We also froze a two-stage decoder before an independent 1,536-shot confirmation at the same operating point. The first stage uses five BP iterations with OSD-0 on the quotient of the physical detector space by the Bell syndrome span. This quotient depends only on local faults. The decoder retains the full physical syndrome and observable action of its local correction. The second stage lifts the residual Bell syndrome to a reference Bell correction, then applies twenty BP iterations with OSD-0 in the canonical seam coordinates. It converts the estimated canonical logical difference back to a physical observable mask relative to that reference. A Bell-only run recovered the canonical decoder's counts on the same 1,024 records.
+
+For the two-stage decoder, $ZX$ failed on 105 of 1,536 trials ($6.84\%$) and $YZ$ on 45 ($2.93\%$), corresponding to a $57\%$ relative reduction. The discordant counts were 91 and 31. The paired gain was $3.91$ percentage points with a conservative $95\%$ interval $[1.90,6.34]$ points and exact paired $p=4.99\times10^{-8}$. The result establishes a distance-twelve circuit gain at the nominal noise point under this specified decoder. The original full-detector decoder gave lower $ZX$ failure rates in its own trials, so the $6.84\%$ value serves as the same-decoder frame comparator.
+
+\subsection{Bias and calibration on larger seams}
+Figure~\ref{fig:largebias} fixes $q=.10$ and varies the conditional phase fraction. Under calibrated joint BP--OSD at $\phi=.95$, the $8\times8$ failure counts are 112 ($ZX$) and 16 ($YZ$), and the $12\times12$ counts are 28 and one. At $\phi=.50$ the smaller seam gives 123 for each frame, while the larger gives 72 and 60. At isotropy the effective channels are identical by permutation symmetry for every size. The grid resolves a high-bias advantage, without identifying a unique crossover. A fixed physical $YZ$ frame and a frozen decoder prior are distinct assumptions. At true $\phi=.50$, freezing the $YZ$ decoder at $.95$ raises the larger-seam count from 60 to 254 on the same 4,096 records.
+\begin{figure}[htbp]\centering\includegraphics[width=.83\linewidth]{figures/seam_bias_joint.pdf}
+\caption{Link-only operation failures at ten-percent Bell infidelity with 20-iteration joint BP--OSD and 4,096 trials per point. Bars are pointwise 95\% Wilson intervals. The dashed curve decodes the same $YZ$ records with a nominal phase fraction of $.95$. At isotropy, the two calibrated curves use identical effective Pauli samples.}\label{fig:largebias}\end{figure}
+
+Holding the physical pair count and the decoder fixed, we also tested the single-column change predicted by Proposition~\ref{prop:parity}. On the $6\times6$ link-only seam at $\phi=.99$, exact joint decoding gave 38 failures for $YZ$ and six for the modified frame on the same 16,384 laboratory samples. The full comparison across sizes and biases is given in Table~\ref{tab:stripe}.
+\FloatBarrier
+\section{Bell-pair cost at finite bias}\label{sec:costbias}
+For square seams of side $d\ge2$, one operation consumes $d(2d-1)$ Bell pairs. Figure~\ref{fig:targets} gives a necessary cost for measurement-only extraction using Proposition~\ref{prop:bound} and a sufficient cost for a tailored square. The latter alternates the two marginal fault rates on the square lattice. Counting weighted walks that cross it bounds the operation error of an explicit decoder (Appendix~\ref{app:walks}). At $q=.01$, $\phi=.99$ and target $10^{-9}$, 276 pairs suffice for the tailored square, and measurement-only extraction requires at least 325. Rational arithmetic bounds the former error by $9.675\times10^{-10}$ and the latter above $4.723\times10^{-9}$ at every side length from 2 through 12. At $q=.10$, $\phi=.95$ the cost bounds leave the ordering unresolved at these targets.
+
+\begin{figure}[htbp]\centering\includegraphics[width=.89\linewidth]{figures/resource_targets.pdf}
+\caption{Bell-pair costs on square link-only seams, with perfect local operations. Top: lower bound for measurement-only extraction. Bottom: sufficient cost for a fixed pattern of Bell rotations with separate minimum-weight decoding. Gray cells have no sufficient cost from the walk bound over the search range. Each column uses one target operation-failure probability. The color scale is shared.}\label{fig:targets}\end{figure}
+\paragraph{Finite-bias scaling.}
+In the periodic frame let east and north edges leaving each even vertex have the high rate and those leaving each odd vertex the low rate. The crossing dual edges have complementary rates. This pattern gives an explicit region with a matching converse and achievability bound. Let $h=2\sqrt{r_h(1-r_h)}$ and $l=2\sqrt{r_l(1-r_l)}$ be the two edge weights defined by Eq.~\eqref{eq:bias}. Each vertex of the infinite lattice has two edges of each weight. After arriving along a high-weight edge a nonbacktracking walk has one high-weight and two low-weight continuations. After a low-weight edge the multiplicities are reversed. The weighted continuation matrix is
+\[
+ M=\begin{pmatrix}h&2l\\2h&l\end{pmatrix}.
+\]
+Its spectral radius $\rho$ is below one precisely when $h+l+3hl<1$. Every crossing has at least $d$ steps. Summing all nonbacktracking walks of length at least $d$ from both boundaries of interest therefore bounds the failure by $2d(2h,2l)M^{d-1}(I-M)^{-1}\mathbf1=O(d\rho^{d-1})$ at fixed channel parameters. Equation~\eqref{eq:finiteconverse} gives a lower bound of at least $m^d$ by retaining the complementary all-identity and all-specified-Pauli pair. Hence for fixed positive minority rate in this region the optimal square-seam link error satisfies $-\log P^\star=\Theta(d)$. This includes $q=.10$, $\phi=.95$. Equivalently the minimum square-seam cost for target $\epsilon$ scales as $\Theta(\log^2(1/\epsilon))$ as $\epsilon\to0$. The pure-phase optimum instead costs $\Theta(\log(1/\epsilon))$. These laws concern the full family of predetermined product Clifford frames with ideal local operations.
+
+When the phase fraction varies with $d$, the same two arguments give a useful constraint on the crossover. Fix $q\in(0,1/2)$ and write $\eta_d=q(1-\phi_d)$ for the total transverse probability, with equally likely transverse Paulis and $\phi_d\ge1/3$. A straight logical string gives $P^\star\ge(\eta_d/2)^d$. Thus an exponent of order $d^2$ requires $\log(2/\eta_d)=\Omega(d)$. Conversely, couple the biased and pure channels by using the same Bernoulli fault indicators and changing a fraction $1-\phi_d$ of nonidentity labels. Running the pure-optimal decoder (extended arbitrarily to every record) gives $P^\star\le\R_N(q)+1-(1-\eta_d)^C\le\R_N(q)+C\eta_d$, where $C=d(2d-1)$ and $N=C-(d-1)$. In particular, $\eta_d\le e^{-c d^2}$ for fixed $c>0$ suffices for failure at most $e^{-\Omega(d^2)}$. For the explicit winding Clifford frame, Appendix~\ref{app:windingbias} closes this gap. Its optimal decoder has exponent $\Theta_q(\min\{d^2,d+\log(1/\eta_d)\})$ as $\eta_d\to0$. A straight temporal logical crosses the winding path once, so a single transverse Pauli together with $d-1$ dominant Paulis suffices for an undetected logical. Allowing the binary frame to vary with the bias gives the sharp exponent $\Theta_q(\min\{d^2,d\sqrt{\log(1/\eta_d)}\})$ (Appendix~\ref{app:bandbias}). Thus binary reoptimization changes the intermediate scaling but still requires $\log(1/\eta_d)=\Omega(d^2)$ for a quadratic exponent. For unrestricted frames the sharp condition is the same: $-\log P^\star=\Theta(d^2)$ if and only if $\log(1/\eta_d)=\Omega(d^2)$. The proof pairs boundary defects in the incidence graph and charges each physical site only once (Theorem~\ref{thm:unrestrictedcross}).
+\section{Conclusion}
+A Bell-pair rotation can couple the data and outcome records of the same remote check. On a rectangular path interface, placing these couplings at the intersections of a winding path and temporal strings attains the exact pure-phase optimum. Positive minority rates change the attainable scaling: throughout the sufficient region derived above the optimal square-seam cost grows quadratically in $\log(1/\epsilon)$ for target link-only error $\epsilon$. In the scheduled circuits, full-detector decoding resolves a $YZ$ gain at distance six. At distance twelve the original decoder resolves a gain at local error probability $10^{-4}$, and the two-stage decoder resolves a gain at $5\times10^{-4}$. The main open questions are whether a single full-detector decoder can recover this gain at distance twelve, and how the frame interacts with heralded supply and storage.
+
+\clearpage
+\appendix
+\section{Hadamard-only schedules and finite-bias certificates}\label{app:binary}
+\begin{lemma}[Complementary support dichotomy]\label{lem:dichotomy}
+For every $S$ of Bell locations, either $S$ supports a nontrivial $X$ logical fault or its complement supports a nontrivial $Z$ logical fault, and not both.
+\end{lemma}
+\begin{proof}
+If no $X$ logical is supported in $S$, then $\ell_X|_S$ vanishes on $\ker(D_X|_S)$ and therefore lies in $\row(D_X|_S)$. There exists a combination $z=\ell_X+\lambda^\top D_X$ vanishing on $S$. Equation~\eqref{eq:orthog} gives $D_Zz^\top=0$ and $\ell_Zz^\top=1$. Thus $z$ is a nontrivial $Z$ logical supported in $S^c$. Conversely, since the restricted CSS quotient encodes one abstract logical degree of freedom, a nontrivial $X$ and a nontrivial $Z$ logical have odd overlap by Eq.~\eqref{eq:orthog} and the rank identity. They cannot have disjoint supports.
+\end{proof}
+
+\begin{theorem}[Optimal binary Bell-basis schedule]\label{thm:optimal}
+Within the path-seam gadget of Sec.~\ref{sec:seam}, with ideal local operations and independent pure Bell dephasing, the minimum link-only operation failure probability over all binary basis schedules and all decoders is
+\begin{equation}
+ \boxed{P^*_{\mathrm{link}}(b,T;q)=\R_{L_*}(q),\qquad
+ L_* =\max\{(b-1)T+1,\ b(T-1)+1\}.}
+ \label{eq:optimal}
+\end{equation}
+The minimizing schedule leaves the ideal logical operation, data stabilizers, and Bell consumption $C=(2b-1)T$ unchanged. It can be constructed explicitly in $O(bT)$ time.
+\end{theorem}
+\begin{proof}
+Fix a schedule. Lemma~\ref{lem:dichotomy} guarantees a supported nontrivial logical in at least one sector. An undetectable primal (dual) chain with nontrivial left (top) boundary parity contains a simple path to its opposite boundary: remove cycles and paths beginning and ending on the same boundary. The primal path has at most $(b-1)T$ internal vertices because the terminal leaves cannot occur on it. Its length is at most $L_X=(b-1)T+1$ edges. Similarly a dual path has length at most $L_Z=b(T-1)+1$. Reveal all physical faults outside a supported path to a genie-aided decoder. On the path the two complementary patterns have identical detectors and opposite logical action. Because only one Pauli component can occur at each path location, the other sector cannot resolve this ambiguity, even with joint decoding. The resulting risk is $\R_\ell(q)\ge\R_{L_*}(q)$ for the path length $\ell$. A decoder with less information cannot outperform this lower bound.
+
+For achievability in the primal sector, choose $S$ to be a winding path starting at the left boundary of round zero, following the first internal column through all $T$ rows, moving horizontally into the second column, traversing that column in reverse, and continuing until exiting the right boundary (Fig.~\ref{fig:snake}). The path contains every $(b-1)T$ active detector vertex once and has length $L_X$. Its syndrome identifies the path fault string up to complement, so its exact error is $\R_{L_X}(q)$. There is no complementary $Z$ logical by Lemma~\ref{lem:dichotomy}; all supported $Z$ faults can be resolved up to harmless equivalence. If $L_Z>L_X$, instead put the dominant $Z$ component on an analogous winding dual path and rotate its complement; the last flux locations can be left in the trivial $Z$ sector. This realizes $\R_{L_Z}(q)$. Choosing the longer path achieves the lower bound.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{figures/spacetime.pdf}
+\caption{Assignment of dominant phase faults to primal (blue, data-sector) or dual (orange, outcome-sector) edges. The colors are complementary at each active Bell location. Left/right primal boundaries are blue; top/bottom dual boundaries are orange. (a) For $b=T=6$ winding visits all 30 active primal detector vertices; only a 31-edge high-rate logical path remains. (b) Finite-bias optimization for $q=.1$, phase fraction $.95$ trades off weighted path lengths in both graphs. The terminal dangling flux edges are omitted.}
+\label{fig:snake}
+\end{figure}
+
+Equation~\eqref{eq:optimal} settles the case in which a phase fault can enter only one of the two sectors at each location. For $b=T=d$, $L_*=d^2-d+1$, whereas the straight link-only distances are $d$. This gives $-\log P^*=\Theta(d^2)$ at any fixed $0<q<1/2$ in the pure-phase limit. A uniform binary schedule has a straight logical fault of length $d$.
+
+\subsection{Exact uniform binary comparator}
+Write a uniform schedule by two bits $(h_X,h_Z)$ giving the rotation choice for each check type (not each location). In pure dephasing, $01$ maps both remote faults to outcome flips. Then only the outcome sector can fail: there are $b$ independent length-$T$ repetition decisions, and the parity of their errors is the logical failure. Schedule $10$ maps both remote faults into data errors: only the data sector can fail, through $T$ independent width-$b$ ambiguities. Their respective risk is therefore
+\begin{equation}
+ P_{01}=\B_b(\R_T(q)),\quad P_{10}=\B_T(\R_b(q)),\quad
+ \B_n(r)=\tfrac12[1-(1-2r)^n].
+ \label{eq:uniformpure}
+\end{equation}
+Uniform $00$ and $11$ add the complementary garbling to the corresponding sector (and cannot do better, by the same revelation argument). Thus the best uniform binary risk is the smaller of Eq.~\eqref{eq:uniformpure}. At $b=T=6,q=.10$ it is $4.92\times10^{-2}$; the winding optimum is $6.85\times10^{-9}$. For $b=T=12$ the exact Hadamard-only (binary) optimum is $8.02\times10^{-32}$. Figure~\ref{fig:pure} plots the respective scalings. These large ideal ratios motivate asking how much advantage survives at finite bias and local noise.
+\begin{figure}[htbp]
+\centering\includegraphics[width=.78\linewidth]{figures/pure_bias.pdf}
+\caption{Exact ideal-local pure-dephasing Bayes failure for square seams, with identical Bell expenditure for uniform binary frames and both optimal frame classes. The exponential in pair count in the two optimized curves is a property of this restricted channel; minority and local faults change the scaling.}
+\label{fig:pure}
+\end{figure}
+\FloatBarrier
+
+\subsection{Weighted paths and a deterministic design objective}
+At finite $r_l$, short paths using a few minority faults can defeat the pure-phase winding distance. To select a schedule at given $(q,\phi)$ we use the Chernoff edge cost $w(r)=-\log[2\sqrt{r(1-r)}]$. For two distinct configurations differing exactly on a path $P$, the pairwise likelihood ambiguity is bounded by $\exp[-\sum_{e\in P}w(r_e)]$. This follows by applying the Bhattacharyya bound to the two product distributions. For an independent binary minimum-weight configuration decoder, failure requires a residual nontrivial path with at least half of its log-odds cost arising from actual faults; comparison to the configuration obtained by toggling that path proves this condition. A Chernoff bound and union over simple opposite-boundary paths consequently upper-bound its failure by the sum of $\exp[-\sum_{e\in P}w(r_e)]$. Logical-class ML is no worse than that configuration decoder. We use this bound only to guide the design objective below; the shortest path alone does not give the full failure probability.
+
+For each proposed binary schedule compute the shortest opposite-boundary weighted primal ($D_X^{w}$) and dual ($D_Z^{w}$) paths. Each rotated location has high probability $r_h$ in the primal and low probability $r_l$ in the dual, and vice versa when unrotated. Optimize
+\begin{equation}
+ \min(D_X^{w},D_Z^{w})+0.015(D_X^{w}+D_Z^{w}).\label{eq:score}
+\end{equation}
+The small second term breaks many near-ties. Dijkstra's algorithm computes the path lengths. Simulated annealing flips individual binary choices, using 3500 iterations and five seeded restarts from winding, best structured and random schedules. The objective never uses Monte Carlo failures. All masks and seeds are included in the source. The search returns a local optimum. At $b=T=6,q=.10,\phi=.95$ the minimum weighted path rises from $3.13$ (best uniform) and $4.57$ (winding) to $6.01$ in the optimized mask.
+
+
+\subsection{A deterministic separation at finite bias}
+To obtain a numerical inequality with no sampling uncertainty, count every simple opposite-boundary path in both detector graphs. Suppose a path contains $h$ locations of high marginal rate $r_h$ and $l$ of low rate $r_l$. Write $p_{ij}=\binom{h}{i}r_h^i(1-r_h)^{h-i}\binom{l}{j}r_l^j(1-r_l)^{l-j}$. Its exact two-hypothesis confusion probability is
+\begin{equation}
+ J_{hl}=\tfrac12\sum_{i=0}^h\sum_{j=0}^l\min\{p_{ij},p_{h-i,l-j}\}.
+\end{equation}
+Let $n_{hl}$ count the paths of this composition in both graphs together. Separate minimum-weight configuration decoders give the following achievable union bound, even when the two physical Pauli components are correlated:
+\begin{equation}
+ P_{\rm joint}^{\rm ML}\ \le\ P_{\rm separate}^{\rm MW}\ \le\ \sum_{h,l} n_{hl}J_{hl}.
+ \label{eq:pathcert}
+\end{equation}
+Indeed a logical failure leaves a simple nontrivial path in the difference between the true and chosen configurations. Toggling that path preserves the syndrome. On that path the selected configuration is the complement of the true errors, so the latter have at least half the path's log-odds weight. To treat exact ties, break ties in the edge weights by an infinitesimal, independent, symmetric continuous perturbation, used as a secondary objective. Conditional on a given tied path, either direction is favored with probability one half. Averaging and taking the union bound gives Eq.~\eqref{eq:pathcert}. A joint class decoder can reproduce this randomized decision rule or improve it.
+
+For $b=T=6$ each graph has 1,859,660 simple boundary-to-boundary paths. Starting from the shortest-path designs, we flip one frame bit at a time to reduce the complete path sum. For each final frame we enumerate the integer histogram and evaluate the bound with rational arithmetic. The selected frame uses the same 66 Bell pairs as each comparator. Table~\ref{tab:cert} gives outward-rounded bounds. These frames optimize a different objective from the frames used in the circuit trials.
+\begin{table}[htbp]\centering
+\caption{Deterministic finite-bias certificates for a $6\times6$ interface at $q=.10$. The lower bound applies to all four uniform binary frames, including joint maximum-likelihood decoding. The upper bound holds for an explicit binary frame.}\label{tab:cert}
+\begin{tabular}{crrr}\toprule
+Phase fraction & Nonuniform upper & Uniform lower & Guaranteed reduction factor\\\midrule
+$.95$ & $2.213\%$ & $4.340\%$ & $1.96$\\
+$.99$ & $0.391\%$ & $4.801\%$ & $12.28$\\\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Exact conditional marginal inference}
+For $X$-sector decoding, let $A_t(x)$ denote the posterior over the $2^b$ accumulated error states in Eq.~\eqref{eq:xprocess}. If the data and parity component probabilities are $r_{t,i}$ and $s_{t,e}$, respectively, the transition kernel factorizes over bits and the observation likelihood over edges. Thus
+\begin{align}
+ A_t(x)&\propto P(y_t\mid x)\sum_{x'} P(u_t=x\xor x') A_{t-1}(x'),\\
+ A_0(x)&=\mathbf 1_{x=0}.
+\end{align}
+Project onto the final exact relative parity. For a connected $\Gamma$, exactly two states remain; the smaller posterior mass is the conditional data-logical ML error.
+
+For $Z$-sector decoding, use $m_t$ as a hidden $b$-bit state with prior $\pi_t(m_t)$ equal to its independent bit-product probability, and retain two hypotheses $j$ for the parity of $m_1$. Let $K_t(x)=P(B_\Gamma^\top a_t=x)$. The recursion is
+\begin{equation}
+ A_{t+1}^{(j)}(m')\propto \pi_{t+1}(m')\sum_{m} K_t(s_t\xor m\xor m') A_t^{(j)}(m),
+ \label{eq:zdp}
+\end{equation}
+with $A_1^{(j)}(m)=\pi_1(m)\mathbf 1_{\operatorname{parity}(m)=j}$. The convolution over $\F^b$ is computed by a Walsh--Hadamard transform. The kernel can itself be constructed by repeated independent convolutions of edge-boundary bits; equivalently its Fourier coefficient at $k$ is $\prod_{e:\; (B_\Gamma k)_e=1}(1-2r_{t,e})$. Both conditional posteriors cost $O(T(b+|E|)2^b)$ operations, exact up to floating-point arithmetic. The sum of their Bayes risks $U=P_X^{\rm ML}+P_Z^{\rm ML}$ upper-bounds the actual union error of applying the two separate optimal marginal decisions to a common physical shot, irrespective of cross-sector correlation. The smaller posterior masses are averaged over independently sampled observations (Rao--Blackwellization), not approximated by sampling a decoder's binary success outcome. For the small tested heterogeneous and cycle instances, exhaustive conditioning agrees to within $10^{-12}$; Sec.~\ref{app:validation} also records exhaustive pure-bias schedule tests.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{figures/finite_bias.pdf}
+\caption{Finite-bias link-only evaluation at $q=10\%$, 10,000 independent sampled observations per marginal/design, except for independent confirmation of the optimized high-bias points using 80,000 ($6\times6$) or 40,000 ($8\times9$) observations. Points report $P_X^{\rm ML}+P_Z^{\rm ML}$ (upper bound on the union error), with approximate 95\% standard-error bars. Dotted curves are the analytical lower bound of Proposition~\ref{prop:bound} on \emph{any} joint decoder of every uniform binary schedule. The weighted-path masks are selected without sampling logical failures.}
+\label{fig:finite}
+\end{figure}
+\begin{table}[htbp]
+\centering
+\caption{Optimized finite-bias marginal-risk sum $U$, its pointwise 97.5\% empirical-Bernstein upper limit, and the analytic lower bound $L_{\rm unif}$ for any joint decoder of any uniform binary schedule. All probabilities are in percent. Bold indicates the confidence upper limit is below the rigorous uniform lower bound. Primary high-bias $q=.10$ points use independent confirmation runs; the other rows use 10,000 observations per sector.}
+\label{tab:finite}
+\begin{tabular}{ccrrrrr}\toprule
+$b\times T$ & $q$ & $\phi$ & $100U$ & Upper limit & $100 L_{\rm unif}$ & $L_{\rm unif}/U$\\\midrule
+$6\times 6$ & 0.10 & 0.80 & 2.800 & 3.280 & 2.855 & 1.02\\
+$6\times 6$ & 0.10 & 0.95 & 0.712 & \textbf{0.788} & 4.340 & 6.10\\
+$6\times 6$ & 0.10 & 0.99 & 0.176 & \textbf{0.225} & 4.801 & 27.23\\
+$6\times 6$ & 0.15 & 0.95 & 2.703 & \textbf{3.174} & 12.598 & 4.66\\
+$8\times 9$ & 0.10 & 0.80 & 1.200 & 1.558 & 0.399 & 0.33\\
+$8\times 9$ & 0.10 & 0.95 & 0.153 & \textbf{0.224} & 0.626 & 4.10\\
+$8\times 9$ & 0.10 & 0.99 & 0.030 & \textbf{0.079} & 0.691 & 23.09\\
+$8\times 9$ & 0.15 & 0.95 & 1.454 & \textbf{1.837} & 3.867 & 2.66\\
+\bottomrule\end{tabular}
+\end{table}
+
+For the $6\times6$ seam at $q=.10,\phi=.95$, the optimized schedule's estimated $U$ is $0.712\%$, vs $4.34\%$ for the rigorous lower bound on uniform binary frames under joint decoding. At $\phi=.99$, the estimated $U$ is $0.176\%$ vs $4.80\%$. For $8\times9$ at the same biases the estimated $U$ is $0.153\%$ and $0.0300\%$. Since $U$ is an upper bound on the error of a feasible decoder, and $L_{\rm unif}$ is a lower bound on all decoders of uniform binary frames, the separation comes from the frame geometry and not from the choice of BP implementation. The empirical Bernstein upper confidence bounds in Table~\ref{tab:finite} account for the fact that the posteriors themselves are exact, but their expectation is estimated by independent Monte Carlo observations. At lower $\phi$, the improvement over uniform marginal decoding is smaller and the rigorous separation against the uniform joint-ML bound need not follow. As a fixed-mask robustness check we retained the $6\times6$ mask designed for $q=.10,\phi=.95$ without reoptimization. Across twelve independently simulated channels ($q\in\{.06,.10,.15\}$, $\phi\in\{.80,.90,.95,.99\}$, 20,000 observations per sector), its estimated marginal-risk sum remained smaller than the measurement-only uniform comparator. At the most mismatched point $q=.15,\phi=.80$ it gave $10.06\%$ versus $15.65\%$. This tests schedule mismatch with correctly calibrated decoding priors, not a miscalibrated decoder. At exactly depolarizing noise, ideal Bell-basis permutations leave the distribution invariant, and this mechanism confers no advantage.
+\FloatBarrier
+
+
+\section{Compact circuits and sensitivity benchmarks}\label{app:compact}
+\subsection{Detector and decoder implementation}
+We construct the detector/error model by propagating every possible elementary Pauli fault through the explicit Clifford circuit. The complete detector set includes initial check constraints, adjacent-round differences, final comparisons involving the measured gauge qubits, and ideal final original-code syndromes, as well as the local verification flags in the cat variant. We also propagate 48 logical-action observables: the 23 surviving commuting logical $Z$ operators, 24 original $X$ logical observables (including final parity), and the joint measurement record. The initial-state Pauli pullback of every detector is an input stabilizer and that of each logical is its intended input logical, up to original stabilizers. Independent forward Pauli traces validate the backwards sensitivity implementation. This provides a direct algebraic detector construction rather than relying on a guessed stabilizer-sign convention.
+
+The compact benchmark decoder uses weighted normalized min-sum BP (35 iterations, attenuation $0.8$), order-zero OSD when BP does not satisfy the syndrome, and a link-specific refinement. Sampling respects mutual exclusivity of Pauli alternatives at a physical fault location and the correlation of the Bell components. The initial decoder merges identical detector/observable columns using their parity probabilities, approximating distinct exclusive alternatives of a two-qubit gate as independent within each CSS decoder. This approximation is in the decoder, not the sampling. The refinement holds the decoded non-link fault contribution fixed, and replaces the inferred link logical class by the exact marginal posterior class of Sec.~\ref{sec:seam}. Any local location whose column is identical to a link column is merged into its prior. Since the restricted link quotient has one nontrivial action per sector, this means selecting between the two link classes at the same syndrome rather than selecting a single likely representative. The procedure is exact conditional on the guessed local correction and model priors, not global ML; the local estimate can be wrong. The refinement is run identically for all schedules, including the uniform comparators. Tests with local faults turned off compare its output to the abstract exact-decoder estimates. We report both before and after refinement in the reproducibility data.
+
+\subsection{Numerical results}
+\begin{table}[htbp]
+\centering
+\caption{Full-circuit union error with conditional seam refinement; $p=.0005,\ \phi=.95$. Percentages are followed by 95\% Wilson intervals for the indicated number of trials. The $d=12$ code uses the expansion-augmented local support graph. Bold marks the optimized schedule.}
+\label{tab:circuit}
+\small\begin{tabular}{ccrlcc}\toprule
+Memory $d$ & $b\times T$ & Pairs & Schedule & $q=.10$ & $q=.15$\\\midrule
+6 & $6\times 6$ & 66 & 00 & 14.32 [13.27, 15.44] & 31.32 [29.91, 32.78]\\
+ & &  & 01 & 7.42 [6.65, 8.28] & 16.55 [15.43, 17.73]\\
+ & &  & 10 & 7.92 [7.13, 8.80] & 18.60 [17.42, 19.84]\\
+ & &  & 11 & 16.18 [15.07, 17.35] & 31.37 [29.96, 32.83]\\
+ & &  & snake & 4.08 [3.51, 4.73] & 9.10 [8.25, 10.03]\\
+ & &  & dual & 4.52 [3.92, 5.21] & 10.42 [9.52, 11.41]\\
+ & &  & opt & \textbf{3.46 [2.99, 4.00]} & \textbf{6.94 [6.27, 7.68]}\\
+\midrule
+6 & $8\times 9$ & 135 & 00 & 13.12 [12.11, 14.21] & 31.90 [30.47, 33.36]\\
+ & &  & 01 & 3.48 [2.95, 4.09] & 9.45 [8.58, 10.40]\\
+ & &  & 10 & 6.53 [5.80, 7.33] & 16.28 [15.16, 17.45]\\
+ & &  & 11 & 20.10 [18.89, 21.37] & 37.57 [36.09, 39.09]\\
+ & &  & snake & 2.57 [2.13, 3.11] & 7.12 [6.37, 7.96]\\
+ & &  & dual & 4.55 [3.95, 5.24] & 9.60 [8.73, 10.55]\\
+ & &  & opt & \textbf{2.08 [1.72, 2.51]} & \textbf{6.14 [5.51, 6.84]}\\
+\midrule
+12 & $12\times 12$ & 276 & 00 & 13.69 [12.09, 15.46] & 35.88 [33.56, 38.26]\\
+ & &  & 01 & 1.88 [1.32, 2.66] & 8.56 [7.29, 10.03]\\
+ & &  & 10 & 2.12 [1.52, 2.95] & 10.69 [9.27, 12.30]\\
+ & &  & 11 & 14.94 [13.27, 16.77] & 40.69 [38.31, 43.11]\\
+ & &  & opt & \textbf{1.12 [0.71, 1.77]} & \textbf{2.50 [1.84, 3.39]}\\
+\bottomrule\end{tabular}
+\end{table}
+\begin{figure}[H]
+\centering\includegraphics[width=\linewidth]{figures/circuit.pdf}
+\caption{Operation-level full-circuit failure (any of the 48 logical observables incorrect), $p=5\times10^{-4}$ and $\phi=.95$, with 95\% Wilson binomial intervals. Distance-six points use 4000 uniform/winding trials or 5000 optimized trials; the augmented distance-twelve points use 1600 trials. Comparisons within a panel are at fixed Bell consumption and use the same schedule seed and decoding algorithm. WX and WZ denote winding paths in the two sectors. Opt denotes the mask designed for the indicated Bell channel.}
+\label{fig:circuit}
+\end{figure}
+Table~\ref{tab:circuit} gives directly sampled operation failures for the compact circuit. On the six-rung seam at $q=.10$, the optimized binary schedule gave $3.46\%$ failure versus $7.42\%$ for measurement-only extraction. On the augmented twelve-rung seam at $q=.15$, conditional refinement of the optimized schedule corrected 75 of the 106 original failures and introduced nine failures, leaving 40 failures in 1,600 trials. Comparisons among all schedules and the two link infidelities appear in Fig.~\ref{fig:circuit}.
+\begin{table}[H]
+\centering
+\caption{Robustness tests: uniform measurement-only ($01$) and optimized schedules, both using seam refinement. Failure counts/total shots and percentages. The cat extractor has higher local overhead but no extra Bell consumption.}
+\label{tab:robust}
+\begin{tabular}{llrrcc}\toprule
+Extraction & $b\times T$ & $p$ & $q$ & Uniform $01$ & Optimized\\\midrule
+Compact & $6\times 6$ & $.001$ & 0.10 & 380/3000 (12.67\%) & 336/3000 (11.20\%)\\
+Compact & $6\times 6$ & $.001$ & 0.15 & 679/3000 (22.63\%) & 503/3000 (16.77\%)\\
+Compact & $8\times 9$ & $.001$ & 0.10 & 396/3000 (13.20\%) & 339/3000 (11.30\%)\\
+Compact & $8\times 9$ & $.001$ & 0.15 & 665/3000 (22.17\%) & 532/3000 (17.73\%)\\
+Verified cat & $6\times6$ & $.0002$ & $.10$ & 66/1000 (6.60\%) & 34/1000 (3.40\%)\\
+\bottomrule\end{tabular}
+\end{table}
+The sensitivity experiments in Table~\ref{tab:robust} test the distance-six compact circuits at $p=10^{-3}$ and the verified-cat extraction at $p=2\times10^{-4}$. In the more locally noisy regime the advantage shrinks, consistent with the error floor expected from fixed original-code distance. For $6\times6$ the verified-cat circuit uses 21,036 CNOTs per operation and 1,108 allocated qubit indices, versus 6,096 CNOTs in the compact circuit. It serves as a test circuit rather than an efficient BB schedule, and it confirms that the mechanism does not require the compact circuit's three-fault hook. Section~\ref{sec:supply} includes heralding latency and finite storage in a separate supply benchmark.
+\FloatBarrier
+
+\section{Additional supply models and resource comparisons}
+\subsection{Heralded supply, storage and purification}\label{sec:supply}
+We compare two ways to supply the same $YZ$ flagged operation. In each subround one optical lane per remote check attempts a pair with independent success probability $h=.1$ per slot. There are six simultaneous lanes in a Gauss subround and five in a flux subround. Each successful raw pair has infidelity $.10$ and phase fraction $.95$. The raw protocol proceeds once every requested pair is ready. The purification protocol gathers two raw pairs sequentially per lane, rotates to the phase basis, applies a bilateral CNOT, measures the target pair, and accepts equal parity outcomes \cite{bennett}. On rejection that lane starts again. Both protocols start each subround with empty buffers. No communication overlaps the previous subround. One recurrence uses an additional pair-storage register at each end of each active lane.
+
+If the local operations and memories are perfect, the acceptance probability of the recurrence is $A=(1-r_h)^2+r_h^2=.8240125$. Its mean raw-pair cost is $2/A$ per supplied pair. While obtaining one simultaneous batch, each lane moves from empty to holding a first pair on success, and from holding a pair to acceptance or restart on the next success. If $S(t)$ is the single-lane probability of being unfinished after $t$ slots, the expected barrier for $m$ lanes is $\sum_{t\ge0}[1-(1-S(t))^m]$. Under these assumptions the entire operation uses 66 raw pairs and 275.55 expected optical slots without purification, or 160.19 raw pairs and 583.63 expected slots with one purification round.
+
+For the noisy comparison, local gates, readout and idles during the flagged circuit have error rate $p=.0005$. Local gates and readout in the recurrence have the same rate. During optical waits each stored qubit independently suffers $Z$ with probability $(1-\exp(-t/T_2))/2$ conditional on the realized wait; data and gauge memories share a subround's elapsed time. Pair halves age while held for a second raw pair or for slower lanes. The simulator retains these common waiting times and samples herald failures and purification retries. The decoder uses independently calibrated average priors for each subround type. Table~\ref{tab:herald} counts all 48 logical outputs over 3,000 independent operations per cell. Elapsed time counts optical slots only. Local processing and classical acknowledgments are assumed fast on this scale; $T_2$ is given in slots so that no unmeasured timing constant enters the result.
+
+\begin{table}[htbp]\centering\small
+\caption{Same logical operation and lane count with raw or once-purified Bell pairs. Errors are percentages with 95\% Wilson intervals. The raw protocol always consumes 66 successful raw pairs.}\label{tab:herald}
+\begin{tabular}{rrrrr}\toprule
+$T_2$ (slots) & Raw error & Purified error & Mean slots (raw / purified) & Purified mean pairs\\\midrule
+$\infty$ & 5.57 [4.80, 6.45] & 2.07 [1.62, 2.64] & 275.8 / 586.6 & 160.7 \\
+100000 & 6.23 [5.42, 7.16] & 2.07 [1.62, 2.64] & 275.9 / 583.4 & 160.7 \\
+10000 & 7.30 [6.42, 8.29] & 5.10 [4.37, 5.95] & 275.9 / 585.8 & 160.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $T_2=10^4$ slots, purification reduces the operation error from $7.30\%$ to $5.10\%$ while increasing mean waiting time from 276 to 586 slots. The corresponding good operations per optical slot, estimated by $(1-\widehat P_{\rm fail})/\overline t$, are $.00336$ and $.00162$. The reliability and throughput rankings therefore differ under this supply model.
+
+\paragraph{Direct encoded resource.}
+We also implement a dedicated, single-output encoded Bell resource for the same joint $XX$ measurement. Start with 72 raw pairs between auxiliary BB blocks. On each auxiliary block measure its stabilizers together with 11 independent spectator $Z$ logicals commuting with the target $X$. The resulting subcode has one logical qubit. Six flagged rounds supply a syndrome history; a classical Pauli frame places both blocks in the chosen sign sectors. Use each auxiliary block as the control of local transversal CNOTs into its respective data block and infer the selected joint parity from the auxiliary $X$ readouts. The spectators of the \emph{data} blocks remain part of the same 48-observable success criterion. Stim checks the ideal circuit in both compatible bases. At $q=.10,\phi=.95$ this implementation uses 476 allocated qubits, 9,024 CNOTs and 72 raw pairs. With the specified CSS BP--OSD decoder it fails in $1225/4000$ shots at $p=0$ and $1322/4000$ at $p=.0005$. The syndromes span a different graph from the surgery interface; our path recursion does not apply. This single-output projection is a decoder-dependent comparator with an ideal available batch of raw pairs. High-rate protocols producing many encoded pairs amortize their costs differently \cite{bonilla}.
+
+\paragraph{Correlated phase noise.}
+As a sensitivity test, consider the 61 active phase flips of the pure-optimal $6\times6$ frame in extraction order. Give them a stationary binary Markov prior with $P(1\mid0)=q(1-\rho)$ and $P(0\mid1)=(1-q)(1-\rho)$. The detector record still identifies $x$ up to complement. The exact error is $\frac12\sum_x\min(P(x),P(\overline x))$, which we evaluate by enumerating the initial bit and the four transition counts with their multiplicities. At $q=.10$, error rises from $1.10\times10^{-15}$ at $\rho=0$ to $1.35\times10^{-5}$ at $.5$ and $.02472$ at $.9$. This sensitivity test defines the process on the active sequence; it does not model phase dynamics between concurrent optical lanes. If the next Markov bit is revealed as an additional noiseless observation, summing $\min(P(x)P(s\mid x_N),P(\bar x)P(s\mid\bar x_N))$ over $s$ yields $.00778$ at $\rho=.9$. The extra observation is a conditional information benchmark, not part of the scheduled circuit or its resource counts.
+
+\paragraph{Located loss without waiting.}
+For a separate immediately scheduled operation, replace each intended Bell resource by two independent maximally mixed halves with probability $\epsilon$. This equals the uniform mixture over the four Bell labels. The decoder can use the reported loss locations by substituting the uniform prior at those checks. Without the reports it uses the mixture of the ordinary Bell prior and the uniform prior everywhere. On the same sampled physical records at $q=.10,\phi=.95$, $\epsilon=.05$, the joint $YY$ decoder gives $0.483\%$ mean posterior error with reports and $3.282\%$ without. Their paired difference is $2.799\pm0.083$ percentage points (one standard error, 12,000 records). At $\epsilon=.01$ the corresponding figures are $0.206\%$ and $0.391\%$. These calculations have ideal local operations and consume the scheduled check slot even when its supplied pair is replaced. Unlike a retry, a location report changes the decoding prior without adding an optical slot.
+\paragraph{Network resource cost.} Without changing a code size or the number of check measurements, a binary rotation uses two local Hadamards and no additional entanglement. In a square $d\times d$ winding design the phase-only link logical length is $d^2-d+1$ at cost $(2d-1)d$, in contrast to length $d$ for constant orientations. Even at finite bias, Proposition~\ref{prop:bound} gives a necessary raw-pair cost for any uniform binary design at a specified target, by minimizing $(2b-1)T$ over admissible widths and times whose lower bound meets the target. For example at $q=.10,\phi=.95$, the $6\times6$ optimized estimate is below $1\%$ in the link-only model, with a pointwise 97.5\% upper confidence limit of $0.788\%$. With $b,T\ge6$, the uniform lower bound exceeds $1\%$ for every configuration of cost less than 99 pairs (the calculation enumerates all such integer designs). Thus the 66-pair nonuniform design meets the target at the reported pointwise confidence level, while 99 pairs is a deterministic necessary cost within the uniform binary class. The analysis pertains to an identical check gadget, not all possible distributed logical-gate protocols.
+
+\paragraph{Relation to distillation and other bias-tailored codes.} This construction exploits the existing stabilizer measurements to process link errors instead of purifying each individual Bell state first. It is complementary to direct encoded Bell-pair distillation \cite{bonilla} and to resource-adaptive check-synthesis approaches \cite{schmidt}; a fair end-to-end comparison must match the logical operation and spectator workload, include the consumption of previously distilled encoded pairs, and model local timing. The measurement-only orientation (our uniform $01$) corresponds to the design principle used by Vaknin \emph{et al.} \cite{vaknin}; its role as a comparator is essential, because a comparison only to an arbitrary basis may exaggerate the benefit. Clifford deformation of surface codes \cite{xzzx,dua,kim} similarly reshapes likely error strings; here it is the \emph{restricted communication-fault spacetime code} of an unchanged ideal quantum operation that is tailored. Tuckett et al.\ obtained full-support repetition on odd rotated surface-code layouts and $bT$ pure-$Y$ distance on coprime unrotated rectangles \cite{tuckett}. Our unrotated spacetime rectangle admits a full-active-support logical for every aspect ratio by assigning both Pauli components to selected Bell locations. The ideal data checks stay fixed throughout.
+
+
+
+\section{Relative expansion and static distance}
+Dummy vertices do not carry original data. Contracting a subdivided rung to an ordinary edge preserves the minimum cut weight over placements of its dummy vertex, for a fixed partition of the data-support vertices. Suppose the local support graphs have edge expansion at least one, i.e., for every local subset $W$, $|\delta W|\ge\min(|W|,d-|W|)$. Suppose also that at least one rung connects every pair of corresponding support vertices (additional rungs are allowed). For any $S$ of actual support vertices with $a$ in module A and $c$ in module B, take $a+c\le d$ by complement symmetry. Then
+\begin{equation}
+ |\delta S|\ge \min(a,d-a)+\min(c,d-c)+|a-c|\ge a+c.
+ \label{eq:exp}
+\end{equation}
+The last inequality follows directly by distinguishing whether both counts do not exceed $d/2$ or one does. Hence the relative expansion sufficient for preserving the data-code distance is at least one, even if the ordinary expansion over all dummy and actual vertices is smaller.
+
+For completeness, a merged $X$ logical commuting with all flux checks has gauge-edge support that is a cut, because it is orthogonal to the cycle space. Multiplying by the Gauss operators on one side removes this cut, adding at most the number of original vertices on that side to the data support. Choose the side with fewer actual vertices. Inequality~\eqref{eq:exp} ensures the cleaned logical has no greater weight; if it were an original stabilizer or $L$ times one, the merged operator would be trivial. Thus a nontrivial merged $X$ logical has weight at least $d$. For the $Z$ sector, an original-data component which is an original stabilizer can be removed by its deformed version, leaving a gauge cycle and hence a trivial merged operator. Any nontrivial merged $Z$ logical consequently has original-data weight at least $d$. The surviving $X$ logical $L_A$ has weight $d$ and attains the bound. This proves static merged distance $d$ for these graphs. It is a static argument, not a proof about hook propagation in a chosen extraction schedule.
+
+\section{Redundant remote cycle checks}
+\begin{proposition}[Connectivity tradeoff]\label{prop:edge}
+At fixed $b,T$ and fixed marginal error priors of all existing locations, adding an independent remote flux check to $\Gamma$ weakly decreases the optimal marginal $X$-sector failure probability and weakly increases the optimal marginal $Z$-sector failure probability, assuming an identical initial and final ideal boundary.
+\end{proposition}
+\begin{proof}
+In Eq.~\eqref{eq:xprocess}, an extra edge adds an observation of the same hidden $e_t$, which can be discarded by an optimal decoder. The old observation and logical distribution remain unchanged. In Eq.~\eqref{eq:zprocess}, the same edge adds an independent random boundary vector to the old observations without changing the hidden $m_t$ or its logical parity. The new statistical experiment is a stochastic garbling of the old one. An optimal decision rule cannot have lower Bayes risk after that garbling. This statement concerns each marginal independently; it does not assert monotonicity of fully joint decoding with correlated Pauli components.
+\end{proof}
+
+Figure~\ref{fig:topology} illustrates the tradeoff for five rung graphs with the same width and number of rounds. The cost of using redundant cross-cycle measurements grows from $(2b-1)T$ to $(b+|E(\Gamma)|)T$. More redundant communication checks cannot be assumed to improve both sectors, even with optimal marginal decoding.
+\begin{figure}[htbp]
+\centering\includegraphics[width=.76\linewidth]{figures/topology.pdf}
+\caption{Exact conditional marginal decoding of a restricted $6\times6$ interface at depolarizing Bell infidelity $q=10\%$. Each point uses 6000 sampled observations. Intervals are $1.96$ estimated standard errors of the posterior-risk averages. Path, tree and star use the same number of pairs; the cycle and prism add redundant observations in the data sector while injecting additional complementary errors.}
+\label{fig:topology}
+\end{figure}
+
+\FloatBarrier
+\section{Parity of the uniform frame and the single-column modification}\label{app:parity}
+Use rounds $t=1,\ldots,T$ and write $B$ for the edge--vertex incidence matrix of the path on $b$ rungs. Only the $T-1$ interior flux layers enter the following kernel calculation. A last-round flux with phase axis $Z$ is harmless and its independent fault bit can be marginalized. Define $D_{\rm ph}$ as the minimum Hamming weight of a dominant-axis fault pattern with zero detectors and nonzero logical action, with ideal local operations.
+
+\begin{proposition}\label{prop:parity}
+For uniform $YZ$, $D_{\rm ph}=bT$ for odd $b$ and $D_{\rm ph}=3b/2$ for even $b$, for every $b,T\ge2$. For even $b$, choose any odd $1\leq k<b$ and change the flux between rungs $k$ and $k+1$ from $Z$ to $X$ in rounds $1$ through $T-1$. The resulting distance is
+\[
+ D_{\rm ph}=\begin{cases}
+ bT,&T\text{ odd},\\
+ T\min(k,b-k)+T/2,&T\text{ even}.
+ \end{cases}
+\]
+\end{proposition}
+\begin{proof}
+Under $YZ$ the same Gauss bit acts on both records. Vanishing primal syndromes force the accumulated Gauss bits to be constant across the path in every round. Thus the Gauss faults in round $t$ share one value $g_t$. Vanishing dual syndromes require
+$B^\top a_t=(g_t+g_{t+1})\mathbf1$, where $a_t$ is the flux-fault vector and arithmetic is binary. The boundary map of a path is injective and its image consists of even-weight vertex sets. At odd width, $g_t$ must be constant in time and $a_t=0$. The all-Gauss fault is logical because the initial Gauss parity is odd. At even width a change of $g_t$ requires exactly the $b/2$ alternating edges. The output changes if and only if $\sum_tg_t$ is odd. The weight is $b\sum_t g_t+(b/2)\sum_{t<T}|g_{t+1}-g_t|$ with ordinary integer sums. A single occupied end round attains $3b/2$. Every nonconstant logical pattern costs at least this much, and the constant nonzero pattern costs $bT$.
+
+After the column change, zero primal syndrome forces the accumulated Gauss bits to be constant within each of the two components, with the changed flux bit supplying their relative parity in each interior round. The dual boundary equations now apply separately to paths of odd sizes $k$ and $b-k$. Summing over each component shows its roundwise Gauss fault bit is constant in time. Call these two bits $L,R$. All unchanged interior flux bits vanish by injectivity. The changed flux bit in round $t<T$ equals $(t\bmod2)(L+R)$. The terminal relative-parity constraint gives $(T\bmod2)(L+R)=0$. For odd $T$ the only nonzero pattern has $L=R=1$ and flips the final reference bit. For even $T$ the initial Gauss parity $L+R$ is the only possible logical flip. Its two patterns have weights $Tk+T/2$ and $T(b-k)+T/2$, as claimed.
+\end{proof}
+At odd width the uniform frame leaves a single complement over $bT$ bits and has exactly $\R_{bT}(q)$ failure under pure dephasing. The column choice $k$ closest to $b/2$ among odd integers maximizes the even-round distance in this restricted family. Finite-bias comparisons below use the smaller $k$ in a tie.
+
+\begin{table}[htbp]\centering\small
+\caption{Paired link-only failures in 16,384 trials per row at $q=.10$. The two frames use the same laboratory Pauli at each site. At $d=6$ each decoder sums the exact joint logical-class probabilities. At $d=8,12$ both frames use 20-iteration joint BP--OSD. The last columns count records on which only the indicated frame failed.}\label{tab:stripe}
+\begin{tabular}{rrrrrr}\toprule
+$d=b=T$ & $\phi$ & $YZ$ & Modified & $YZ$ only & Modified only\\\midrule
+6 & 0.9 & 82 & 69 & 50 & 37 \\
+6 & 0.95 & 72 & 41 & 47 & 16 \\
+6 & 0.99 & 38 & 6 & 38 & 6 \\
+8 & 0.9 & 68 & 74 & 40 & 46 \\
+8 & 0.95 & 45 & 43 & 31 & 29 \\
+8 & 0.99 & 21 & 7 & 18 & 4 \\
+12 & 0.9 & 13 & 15 & 7 & 9 \\
+12 & 0.95 & 5 & 6 & 3 & 4 \\
+12 & 0.99 & 4 & 7 & 1 & 4 \\
+\bottomrule
+\end{tabular}\end{table}
+We compare the discordant counts with a two-sided exact McNemar test. A Bonferroni correction across the nine comparisons gives adjusted $p$-values below $.05$ at $(d,\phi)=(6,.95),(6,.99),(8,.99)$. The remaining six comparisons do not resolve a change. In particular the distance advantage at $d=12$ in Proposition~\ref{prop:parity} does not establish a logical-error advantage under these finite-bias decoding conditions.
+
+In a separate full-circuit test of the augmented twelve-rung flagged schedule at $p=.0005$, $q=.10$ and $\phi=.95$, 35-iteration joint BP--OSD gave 96 failures in 2,048 trials for the modified frame ($4.69\%$, Wilson 95\% interval $3.85$--$5.69\%$). The independent $YZ$ and $ZX$ runs in Table~\ref{tab:largediag} gave 97 and 95 failures, respectively. No circuit improvement is resolved at this operating point.
+\section{Weighted-walk resource bound}\label{app:walks}
+For the constructive bound, embed the primal syndrome graph in the square lattice with integer vertices. Assign high amplitude-error probability to east and north edges leaving even-parity vertices and low probability to east and north edges leaving odd vertices. Choose the binary Bell rotation at each crossing to implement this assignment. Crossing dual edges receive the complementary rate. Viewed on the dual grid, east and north edges again share a rate alternating with coordinate parity. The last primal detector leaves can be dropped. A failure of a minimum log-odds decoder requires a simple path across the appropriate boundaries. Each path contributes at most the product of $2\sqrt{r(1-r)}$ over its edges, by the likelihood-ratio Chernoff bound.
+
+Orient a crossing from one named boundary to its opposite. It has displacement $d$ along its crossing axis. Weight every walk by $\exp(\lambda\Delta)$ for displacement $\Delta$ on that axis. Split walks into blocks of six steps and a final block of zero to five steps. Disallow revisits within each block and immediate reversals across blocks. This enlarged set contains every simple crossing. Let $M_k$ count these weighted $k$-step blocks by starting and ending parity and previous direction, with the preceding direction excluding a first-step reversal. For any positive vector $v$ satisfying $v\geq\sum_{k=0}^5 M_k\mathbf{1}+M_6v$, iteration bounds the total tilted walk weight by $v$. Each first step is admitted by three previous directions. Hence $K=\max_a\sum_{j=1}^4v_{a,j}/3$ bounds the weight from one starting vertex of either parity $a$ (the empty walk is harmless). There are at most $d$ starting positions per sector, so $P_{\rm fail}\leq 2dK e^{-\lambda d}$. The enumeration and positive-vector checks are supplied. Upper bounds are for this explicit design, irrespective of potential gains from joint decoding.
+\section{Varying bias for the winding Clifford frame}\label{app:windingbias}
+\begin{theorem}\label{thm:windingbias}
+Use the frame constructed in Theorem~\ref{thm:three} on square seams with ideal local operations. Let $q\in(0,1/2)$ be fixed and let $0<\eta_d=q(1-\phi_d)\to0$, with equal probabilities for the two transverse axes. If $P_{\rm w}$ is the joint maximum-likelihood operation error of this frame, then
+\[
+ -\log P_{\rm w}=\Theta_q\!\left(\min\{d^2,\ d+\log(1/\eta_d)\}\right).
+\]
+The implicit constants can depend on $q$. In particular this frame has a quadratic exponent precisely when $\log(1/\eta_d)=\Omega(d^2)$.
+\end{theorem}
+\begin{proof}
+Write $a=q-\eta_d$ for the probability of the dominant Pauli. Consider one time column of $d$ Gauss checks. A $Z$ error on each of its checks has zero syndrome and odd top-boundary parity. Along this string $Z$ is dominant at $d-1$ sites. At the unique intersection with the winding path, $Y$ is dominant and $Z$ has probability $\eta_d/2$. Reveal the errors off the string and the on-string configuration up to translation by this logical. Pairing the all-identity configuration with the all-$Z$ configuration contributes the smaller probability to the optimal ambiguity of the revealed problem, after summing over the independent exterior. Similarly the full active dominant-axis logical from Theorem~\ref{thm:three} can be paired with identity. Since $1-q>q$,
+\[
+ P_{\rm w}\ge\max\{a^N,\ (\eta_d/2)a^{d-1}\},\qquad N=d^2+(d-1)^2 .
+\]
+For large $d$, $a\ge q/2$, yielding the required upper bound on the exponent.
+
+For the reverse inequality, put $L=\log(1/\eta_d)$. The pure-decoder coupling in Sec.~\ref{sec:costbias} gives $P_{\rm w}\le \R_N(q)+C e^{-L}$ with $C=d(2d-1)$. We also need an error bound uniform in $d$ when $L$ grows slowly. Use separate minimum log-odds decoders for the two marginal detector graphs. Write $h$ and $l$ for the high and low marginal Chernoff weights of Sec.~\ref{sec:costbias}. After discarding terminal primal leaves, the high edges in the primal graph form the winding path and in the dual graph form disjoint time strings. Every interior vertex therefore has at most two high edges. Use separate boundary endpoints for counting simple crossings. In a specified word of high and low edges, each run of high edges has at most two choices for its first step and at most one thereafter. Each low edge offers at most four choices. A length-$n$ word with $k$ low edges permits at most $2^{k+1}4^k$ nonbacktracking walks from a fixed start. Summing their Chernoff weights over all words gives at most $2(h+8l)^n$. As $\eta_d\to0$, $h\to2\sqrt{q(1-q)}<1$ and $l\to0$. Fix $\kappa<1$ strictly above this limit. For large $d$ the sum over lengths $n\ge d$ and at most $2d$ starting positions gives $P_{\rm w}\le 4d\kappa^d/(1-\kappa)$.
+
+When $L\le d$, the walk bound gives an exponent $\Omega_q(d)$. When $L>d$, $Ce^{-L}\le e^{-L/2}$ for large $d$, and the binomial Chernoff bound gives $\R_N(q)\le [2\sqrt{q(1-q)}]^N$. The coupling then yields an exponent $\Omega_q(\min\{d^2,L\})$. These two cases prove the claim.
+\end{proof}
+\section{Optimizing the binary frame as the bias varies}\label{app:bandbias}
+Fix the square path seam, ideal local operations and $q\in(0,1/2)$. Write $L=\log(1/\eta_d)$, where $\eta_d\to0$ is the total probability of the two equally likely transverse Paulis. Let $P^\star_{XZ}$ be the least joint maximum-likelihood error over all site-dependent binary frames. On the $N=d^2+(d-1)^2$ active sites the primal and dual detector graphs cross edge for edge. Their opposite boundary pairs are left--right and top--bottom, respectively.
+
+\begin{theorem}\label{thm:bandbias}
+Allow the frame to depend on $d$ and $\eta_d$. Then
+\[
+ -\log P^\star_{XZ}=\Theta_q\!\left(\min\{d^2,d\sqrt L\}\right).
+\]
+For a three-axis frame $F$ with $m$ active sites assigned $Y$, let $P_F$ denote its joint maximum-likelihood error. Set $A=-\log(q-\eta_d)$ and $B=\log(2/\eta_d)$. For sufficiently large $d$,
+\begin{equation}
+ (-\log P_F)^2\le (N-m)AB+mB^2.\label{eq:bandcoarea}
+\end{equation}
+There is a complementary bound from mixed logicals. For every integer $1\le H\le d$,
+\begin{equation}
+ -\log P_F\le (2d-1)A+B\left(2(H-1)+(N-m)/H\right).\label{eq:bandmixed}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\emph{Converse.} Assign each primal edge the negative log probability of its physical $X$ Pauli and each dual edge that of its $Z$ Pauli. Denote the least costs of the two opposite-boundary crossings by $D_X,D_Z$. The all-identity pattern on a crossing and the indicated all-Pauli pattern have identical detectors and different logical parities. Even after revealing the independent exterior and pairing hypotheses on the crossing, their smaller probability contributes to the error. Thus $-\log P_F\le\min(D_X,D_Z)$.
+
+Contract each primal side boundary separately. Label every primal vertex $v$ by $f(v)$, its weighted distance from the left boundary truncated at $D_X$. For almost every $t\in(0,D_X)$ the edges crossing the cut $\{f<t\}$ separate left from right. Their duals contain a top--bottom path by planar cut duality. Integrate their dual cost over $t$. Each edge $e=uv$ contributes its dual cost $w_Z(e)$ times $|f(u)-f(v)|$, which is at most $w_Z(e)w_X(e)$. Hence
+\[
+ D_XD_Z\le\sum_e w_X(e)w_Z(e)=(N-m)AB+mB^2.
+\]
+On $X$ and $Z$ sites the two costs are $A,B$ in one order or the other. On $Y$ sites both are $B$. The supported dominant-axis logical from the dimension argument of Theorem~\ref{thm:three} also gives $-\log P_F\le NA$ by pairing with identity. Taking $m=0$ proves the binary upper bound.
+
+\emph{Mixed logicals.} Number rows $t$ and rung columns $i$ from zero. For offset $j\in\{0,\ldots,H-1\}$, put a $Y$ on every Gauss location $(t,i)=(i+j,i)$, $0\le i\le d-1-j$, and on the intervening fluxes $(i+j,i)$, $0\le i<d-1-j$. The $X$ component of this staircase starts at the primal left boundary. Extend it to the right by adding $X$ on the last $j$ Gauss locations of the bottom row. The $Z$ component ends on the dual bottom boundary. Extend it to the top by adding $Z$ on the first $j$ Gauss locations of column zero. This gives a silent logical with both parities odd. The $Y$ portions of the $H$ staircases are disjoint, so at least one meets at most $(N-m)/H$ sites whose dominant axis differs from $Y$. Its $Y$ portion costs at most $(2d-1)A+B(N-m)/H$, and its two extensions cost at most $2(H-1)B$. Pairing this logical with identity proves Eq.~\eqref{eq:bandmixed}.
+
+\emph{Construction.} Take $s=\min\{d,\lfloor\sqrt L\rfloor\}$ for large $d$. Divide the $d$ primal rows into $k=\lfloor d/s\rfloor$ contiguous bands with heights $h_j$ differing by at most one, so $s\le h_j\le 2s$. Inside each band assign $X$ to the vertical edges. In each of the $d$ horizontal gaps, including those incident to a side boundary, assign $X$ to just one edge per band, alternating between the first and last rows of the band. Assign $Z$ everywhere else. The primal high-rate edges form $k$ disjoint left--right paths when boundary endpoints are split. Each visits every interior vertex of its band exactly once. Every dual top--bottom path crosses all $k$ paths, so it uses at least $k$ low-rate edges.
+
+For either marginal graph let $u=-\log[2\sqrt{r_h(1-r_h)}]$ and $v=-\log[2\sqrt{r_l(1-r_l)}]$ be its high- and low-rate Chernoff costs. Here $r_h=q-\eta_d/2$, $r_l=\eta_d$, so $u$ tends to a positive constant and $v=L/2+O(1)$. In interior column $i=1,\ldots,d-1$ number the vertices of each band in its traversal order by $a=0,\ldots,h_j-1$. Give them the potential
+\[
+ (i-1)s+(a+1/2)s/h_j.
+\]
+Give the left and right endpoints potentials $0$ and $(d-1)s$. A high-rate edge changes the potential by at most one, including where the path moves into the next column. Every other edge changes it by at most $2s$. Since $v\ge c_q s$ eventually, summing costs along a primal crossing gives at least $c'_q(d-1)s$. The dual crossing costs at least $kv$. Both costs are therefore $\Omega_q(\min\{d^2,d\sqrt L\})$.
+
+\emph{Counting crossing paths.} A minimum log-odds decoder of each marginal fails only if some simple crossing has at least half its log-odds weight in error. Independence across Bell locations bounds the probability for a given crossing by the exponential of minus its Chernoff cost. The high-rate subgraphs in both sectors are forests with split boundary endpoints. In the primal they are the band paths. In the dual a simple cycle would enclose a primal interior vertex. Its primal band path reaches the boundary without crossing a high-rate dual edge, which excludes such a cycle.
+
+For a fixed starting vertex a run of $n$ high-rate edges on a simple path is uniquely determined by its endpoint in the forest. There are at most $(2n+1)^2$ endpoints within lattice distance $n$. Put $K=\sum_{n\ge0}(2n+1)^2e^{-un/2}$, bounded uniformly for all sufficiently large $d$ at fixed $q$. Split the path's Chernoff cost in half. One half supplies the minimum crossing cost in the exponential. For the other, sum over high-rate runs separated by low-rate steps, each of which has at most four choices. The resulting sum per start is at most $K/(1-4Ke^{-v/2})$ once $L$ is large. Summing over the $2d$ starts in the two sectors gives only an $O_q(d)$ prefactor. The joint optimal decoder does at least as well as these two marginal decoders. This proves achievability.
+\end{proof}
+
+In particular $L=\Theta(d)$ gives exponent $\Theta_q(d^{3/2})$ for optimized binary frames, whereas the pure-phase winding Clifford frame of Appendix~\ref{app:windingbias} has exponent $\Theta_q(d)$. For a three-axis sequence to attain an exponent at least $c d^2$ with $L=o(d^2)$, Eq.~\eqref{eq:bandcoarea} requires $m=\Omega_{q,c}(d^4/L^2)$. Conversely, taking $H=\min\{d,\max(1,\lceil\sqrt{N-m}\rceil)\}$ in Eq.~\eqref{eq:bandmixed} gives $-\log P_F=O_q(d+B\sqrt{N-m})$ for $N-m\ge1$; when $m=N$ the unshifted diagonal costs only $(2d-1)A$. Consequently $N-m=\Omega_{q,c}(d^4/L^2)$ is necessary as well. At $L=\Theta(d)$ a quadratic exponent requires positive fractions of both $Y$ and non-$Y$ sites. The unrestricted converse in Theorem~\ref{thm:unrestrictedcross} also rules out these mixtures at linear $L$.
+\subsection{Allowing three axes on all Gauss checks}\label{sec:fluxcross}
+The density conditions also permit uniform $YZ$, in which about half of the active sites carry $Y$. The locations of these sites constrain the exponent further. Keep the assumptions and costs $A,B,L$ of Theorem~\ref{thm:bandbias}. Let $P^\star_{\rm flux}$ be the minimum joint error when all active flux checks have the same axis $Z$ or all have the same axis $X$. The Gauss axes can be chosen independently from $X,Y,Z$ in each round and at every rung.
+
+\begin{proposition}\label{prop:fixedflux}
+The optimized exponent $-\log P^\star_{\rm flux}$ is $\Theta_q(d^2)$ if and only if $L=\Omega(d^2)$. For any prescribed frame $F$ with at most $r$ active flux assignments differing from one fixed axis $Z$ or $X$,
+\begin{equation}
+ -\log P_F\le \min\!\left\{NA,\ dB,\ K+\sqrt{NAB(1+K/B)}+r(B-A)\right\},
+ \qquad K=B+2(d-1)A .\label{eq:fixedflux}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+First fix every flux axis to $Z$. Make an auxiliary binary frame by changing each Gauss $Y$ to $X$. Let $D_X,D_Z$ be its least opposite-boundary path costs using $A$ for a dominant and $B$ for a transverse Pauli. The coarea argument of Theorem~\ref{thm:bandbias} gives $D_XD_Z\le NAB$. A physical $Z$ has the same probability in both frames at every site, so a dual minimizer still costs $D_Z$.
+
+Consider a simple primal minimizer. Start with its $X$ string and use $Y$ on each traversed Gauss site where $Y$ is the actual dominant axis. This restores the auxiliary cost $D_X$ and preserves the primal detectors and left parity. If a round contains an odd number of these $Y$ operators, change one of them back to $X$, paying at most $B$ for that round. The vector $z_t$ of Gauss $Z$ components in every round now has even parity. At the dual detector layer between $t$ and $t+1$, the remaining defect set is $z_t+z_{t+1}$ over $\mathbb F_2$. On a path any even set is the boundary of a subset of its edges, so it is canceled by multiplying by at most $d-1$ flux $Z$ operators. At an existing flux $X$ the product is $Y$ and the cost stays $B$. An unoccupied flux costs $A$. The completed operator has zero detectors and odd primal logical parity.
+
+If the path makes $v$ vertical steps, it occupies at most $v+1$ Gauss rounds and touches at most $2(v+1)$ adjacent dual layers for these repairs. Each vertical step already costs $B$, so $v\le D_X/B$. This constructs a physical logical of cost at most $D_X+K(1+D_X/B)$. Pairing each of the two logical witnesses with identity and using $\min(x,y)\le\sqrt{xy}$ gives
+\[
+ -\log P_F\le \min\{D_Z,K+(1+K/B)D_X\}
+ \le K+\sqrt{(1+K/B)NAB}.
+\]
+Exchanging the two sectors and transposing the square proves the same bound for flux $X$. Restoring $r$ exceptional flux assignments increases the cost of either fixed witness by at most $r(B-A)$. The first two bounds in Eq.~\eqref{eq:fixedflux} are the dominant-axis and straight-string bounds and apply to the actual frame.
+
+If a quadratic exponent holds, $dB$ first implies $B=\Omega(d)$. Hence $K=O_q(B)$, and for $r=0$ the last bound is $O_q(B+d\sqrt B)$. A quadratic exponent then forces $B=\Omega(d^2)$, equivalently $L=\Omega(d^2)$. Conversely, the winding Clifford frame of Theorem~\ref{thm:three} assigns $X$ to every active flux and has a quadratic exponent at that bias by Theorem~\ref{thm:windingbias}. Transposition and sector exchange give a frame for fixed flux $Z$.
+\end{proof}
+
+For arbitrary frames let $r$ be the smaller of the numbers of active flux sites differing from $X$ and from $Z$. If $L=o(d^2)$ and $-\log P_F\ge c d^2$, Eq.~\eqref{eq:fixedflux} requires $r=\Omega_{q,c}(d^2/L)$. At $L=\Theta(d)$ this excludes every frame with $o(d)$ exceptions to either constant flux axis, even with unrestricted Gauss assignments.
+
+For the two circuit benchmark schedules one can see the competing faults explicitly in the ideal-link model. In uniform $YZ$ use $Y$ on the entire first Gauss row. At even $d$, alternate flux $Z$ operators in the first layer cancel its dual defects, giving a dominant logical of weight $3d/2$. At odd $d$, change one endpoint $Y$ to $X$ and pair the remaining $d-1$ defects. In the modified even-width frame of Appendix~\ref{app:parity}, the changed flux column separates two odd intervals. Change one endpoint Gauss $Y$ to $X$ in each interval and pair the remaining defects within the intervals. The resulting logical uses only two transverse sites and at most $2d$ dominant sites. For a central odd split ($\min(k,d-k)=\Theta(d)$), the pure-channel kernel in Proposition~\ref{prop:parity} has at most four patterns, and every logical difference has weight $\Omega(d^2)$. A union bound on the pairwise majority errors gives pure-channel risk $e^{-\Omega_q(d^2)}$. Coupling to the biased channel adds at most $d(2d-1)\eta_d$. Thus, for $L=\Omega(d)$, this modified frame has exponent $\Theta_q(\min\{d^2,L\})$ (constants may also depend on the central-split fraction and the linear lower bound on $L$). The same order holds for odd-width uniform $YZ$ along odd square sizes by its pure-phase repetition formula and the one-transverse witness above.
+\subsection{A geometric criterion for arbitrary frames}\label{sec:mixedcriterion}
+Put $b_d=B/A$ with $A,B$ as in Theorem~\ref{thm:bandbias}. Give a nonidentity Pauli at each active site weight one on the dominant axis and weight $b_d$ on either transverse axis. Write $D(F,b_d)$ for the minimum total weight of a silent Pauli with nonzero logical action. Effective distance has been used to compare Clifford-deformed codes at finite sizes \cite{dua}. Here a converse and an achievability statement hold at the scale of the entire seam, including when the dominant-axis detector kernel is degenerate.
+
+\begin{theorem}\label{thm:mixedcriterion}
+Fix $q\in(0,1/2)$ and $\eta_d\to0$ as in Theorem~\ref{thm:bandbias}. For every sequence of product Clifford frames on the square path seam,
+\[
+ -\log P_F=\Theta_q(N)\quad\Longleftrightarrow\quad D(F,b_d)=\Theta_q(N).
+\]
+The constants in the implication from distance to error may also depend on the positive lower bound for $D(F,b_d)/N$. Consequently the equivalence holds after optimizing both sides over all frames.
+\end{theorem}
+\begin{proof}
+Pairing a minimum-weight logical with identity gives $-\log P_F\le A D(F,b_d)$. The dominant-axis logical guarantees $D(F,b_d)\le N$. For the opposite direction assume $D(F,b_d)\ge\delta N$ with fixed $0<\delta\le1$.
+
+\emph{Representing silent faults.} Contract the two primal side boundaries separately and the two dual end boundaries separately. A silent Pauli has $X$ bits given by the differences of potentials on adjacent dual vertices, and $Z$ bits by differences on adjacent primal vertices. Indeed these gradients have zero detectors by telescoping, and each family spans its sector by dimension (each connected potential graph contributes one redundant constant). Write the potentials as $u_p$ on primal vertices and $v_f$ on dual vertices. Assign their sum to each incidence $(p,f)$. At a physical site with endpoints $p,p'$ and $f,f'$, the four incidences form a quadrilateral. In the cyclic order $(p,f),(p',f),(p',f'),(p,f')$ their bits have even parity. Conversely these quadrilaterals form a disk with the four outer incidences at its corners. There are $N$ faces, $2N+2$ incidence edges and $N+3$ potential vertices. The face boundaries span the cycle space, so facewise even bits are exactly the potential gradients on the incidence graph. The four outer bits determine both logical parities by adjacent differences. A logical is nonzero exactly when those bits are not all equal.
+
+Outside a set $U$ of sites, require the fault to be identity or the site's dominant Pauli. In each such quadrilateral this equates two pairs of incidence bits. For $X$ these are the pairs sharing a dual vertex, for $Z$ the pairs sharing a primal vertex, and for $Y$ the two opposite pairs. Identify all incidence bits related by these equalities. Form a multigraph whose vertices are the resulting equivalence classes and whose edges are the sites outside $U$, joining the classes of the two pairs. A site carries its dominant Pauli exactly when its two endpoint bits differ. At sites in $U$ impose only the even-parity constraints. This construction permits loops and parallel edges.
+
+\emph{Parity tests.} Prescribe bits on the classes of the four outer incidences and of all incidences at sites in $U$. Retain prescriptions giving nonzero logical action and satisfying even parity there. For any completion, the number of occupied sites outside $U$ is the size of the cut between the two bit values. Thus the least such number is the minimum edge cut separating all prescribed zeros from all prescribed ones. The $U$ sites can contribute at most $b_d|U|$ to the weight. In particular if $|U|\le\delta N/(2b_d)$ the cut has size at least $\delta N/2$. By integral max flow there are at least $\delta N/2$ edge-disjoint paths between opposite prescriptions. Since the graph has at most $N$ edges, at least $\delta N/4$ of those paths have length at most $\lceil4/\delta\rceil$, up to integer rounding. Fix one such collection for each prescription. Every completion of the prescribed silent fault has odd dominant-bit parity along every path in its collection.
+
+Let $k=\lfloor\delta N/(4b_d)\rfloor$. Call a candidate physical error admissible if it has transverse support $S$ of size at most $k$ and meets the following tests. For every $U\supseteq S$ of size at most $2k$ and every retained prescription, fewer than half the paths in the corresponding collection may have odd error parity. All sites tested lie outside $U$, so the parity uses the candidate's dominant bits. Two admissible errors with equal detectors must have equal logical labels. Otherwise take $U$ to be the union of their transverse supports. Their difference supplies a retained prescription and flips the parity of every path in that collection, contradicting admissibility of both. A decoder can therefore output the label of any admissible candidate consistent with its detectors.
+
+Conditional on the true transverse support $S$, the error bits outside it are independent Bernoulli variables of parameter $(q-\eta_d)/(1-\eta_d)\le q$. On paths of bounded length the probability of even parity exceeds $1/2$ by at least $(1-2q)^{\lceil4/\delta\rceil}/2$. Edge disjointness and a binomial concentration bound give test-failure probability $e^{-\Omega_{q,\delta}(N)}$ for each collection. There are at most $\sum_{j\le2k}\binom Nj 2^{4j+4}=e^{o(N)}$ collections, since $b_d\to\infty$. Finally $\Pr(|S|>k)\le(eN\eta_d/(k+1))^{k+1}$, with $k+1>\delta N/(4b_d)$ and $\log(1/\eta_d)=\Theta_q(b_d)$. This tail is also $e^{-\Omega_{q,\delta}(N)}$, including when $k=0$. The admissible decoder has exponentially small error in $N$. Joint maximum likelihood does at least as well.
+\end{proof}
+
+At the line $B/A=d$, equivalently $\eta_d/2=(q-\eta_d)^d$, the site costs are integers and $L=\Theta_q(d)$. The finite optimization in Table~\ref{tab:wtd} includes every nontrivial mixed logical. For a logical of Hamming weight $w$ whose Pauli agrees with the proposed axis at $h$ sites, its cost is $dw-(d-1)h$. To certify an optimum $t$, we exhibit a frame and exclude every silent logical cheaper than $t$ using the binary detector equations. For the upper certificate, a list of explicit silent logicals imposes the inequalities $dw-(d-1)h\ge t+1$ on the site axes. They have no simultaneous solution. The archive supplies both certificates and a verifier independent of the minimum-cost transfer calculation used to find the frames.
+\begin{table}[htbp]
+\centering
+\caption{Exact maximum of the minimum silent-logical weight for dominant cost one and transverse cost $d$. The middle column permits an independent choice among all three axes on every Gauss check; its flux axis is fixed to $X$ or $Z$. The last column allows independent choices everywhere. Entries are weighted distances.}\label{tab:wtd}
+\begin{tabular}{rrrr}\toprule
+$d$ & Binary & Fixed flux axis & Unrestricted \\ \midrule
+2&3&3&3\\
+3&5&6&7\\
+4&8&10&12\\
+5&11&15&17\\ \bottomrule
+\end{tabular}
+\end{table}
+
+The next subsection proves that $\max_F D(F,d)/d^2\to0$, even though unrestricted frames improve the finite optima in Table~\ref{tab:wtd}.
+\subsection{The unrestricted crossover}\label{sec:unrestrictedcross}
+\begin{theorem}\label{thm:unrestrictedcross}
+Under the hypotheses of Theorem~\ref{thm:mixedcriterion}, optimizing anew over all product Clifford frames gives $-\log P^\star=\Theta(d^2)$ if and only if $L=\log(1/\eta_d)=\Omega(d^2)$.
+\end{theorem}
+We prove a qualitative upper bound uniform over frames. It does not determine the optimal subquadratic exponent. The proof tracks both traversals of a physical site. Using both preferred traversals gives identity, which is essential when a long path folds back across itself.
+
+\paragraph{From faults to a graph.}
+Take the $2N+2$ incidences in the proof of Theorem~\ref{thm:mixedcriterion} as vertices. At each site connect its four incidences by all six edges of a complete graph. The two edges pairing equal bits for its dominant Pauli are called preferred. Give these length $1/N$ and the other four length $b/N$, where $b=B/A\ge1$. An incidence belongs to two sites, except for the four tips which belong to one. The preferred subgraph consequently consists of two open trails and a collection of closed trails, with total length two.
+
+A selection of graph edges with odd degree precisely at two tips specifies a silent logical. At each site take the parity of incident selected edges at each of its four ports. These four bits sum to zero, and at shared incidences the two sites agree. The two occupied tips give a nonzero logical. Conversely any silent logical gives such a selection: use one edge for a two-port pattern and both preferred edges for a four-port pattern. Zero and four occupied ports each represent identity. In particular a path between two tips of length $h$ yields normalized fault cost at most $h$.
+
+We use arithmetic modulo two for chains (edge selections) and their boundaries (odd vertices). For a subset $S$ of preferred edges write $a(S)$ for the number of sites at which it selects exactly one edge. If $H$ is a pair of tips, write $m(\partial S+H)$ for the minimum total length of a pairing of these odd points in the shortest-path metric. Then
+\begin{equation}
+ D(F,b)/N=\min_{S,H}\big[a(S)/N+m(\partial S+H)\big].\label{eq:repairfunctional}
+\end{equation}
+Indeed, adding shortest paths for a matching completes $S$ to a logical. Flipping a preferred edge costs at most $1/N$ as long as no transverse edge has been used at the site. A site with any transverse edge costs at most $b/N$, charged to that edge. Conversely use the preceding representation of a minimizing logical, reserving its transverse edges for the repair. Their union pairs its odd endpoints at cost no greater than their total length.
+
+\paragraph{A compactness argument for the preferred trails.}
+Consider any sequence $N\to\infty$ and any frames with $1\le b=o(N)$. We show that a subsequence has $D(F,b)/N\to0$. This suffices for uniform convergence, by applying the argument to any putative subsequence bounded away from zero. Regard each graph as a union of intervals; cap its distance at one for the compactness argument. The cap preserves local lengths and any matching of total cost less than one lifts with its original cost.
+
+Pass to a subsequence along which the two tip pairings are fixed. Parametrize each preferred trail at constant speed on $[0,1]$, listing the two open ones first and the closed ones in decreasing order of length. Pad finite lists by constant curves. After a further subsequence the lengths converge and the curves at each fixed list position converge uniformly in a common Banach space $V$, with each capped graph embedded isometrically. Here only the marked curves require compactness. For detail, diagonally extract all distances between rational parameter points of the countable list; each is bounded by one. Complete the resulting pseudometric quotient after identifying zero distances. The speed bound two extends each limit curve to the full interval. Glue graph $n$ to the limit space by links from its first $k_n$ marked points to their limits, where $k_n\uparrow\infty$ slowly enough that the distortion on these points tends to zero. Link lengths equal to that distortion plus $1/n$ preserve both component metrics by the triangle inequality. Gluing these spaces along the limit and applying the sup-norm distance-function embedding gives $V$. Equicontinuity yields the asserted uniform convergences. A collision of two limit tips already gives the required short path. Hence assume their four limits are distinct.
+
+Orient the preferred trails arbitrarily, consistently labeling the open endpoints. Let $T_n$ be their sum as integer one-dimensional currents (oriented curves counted with integer multiplicity), and let $T$ be the sum of the limiting curves. Their lengths are summable by the bound two. The boundary of $T$ consists modulo two of the four limit tips. We record the following convergence with explicit fillings:
+\[
+ T_n-T=U_n+\partial V_n,\qquad {\bf M}(U_n)+{\bf M}(V_n)\longrightarrow0 ,
+\]
+where $\mathbf M$ is ordinary mass (length or area with multiplicity). For a fixed finite prefix use straight-line homotopies between the converging parametrizations. Their areas are bounded by a constant times their uniform separation times the sum of their speeds. The only unpaired endpoint connectors belong to the open trails and tend to zero in length. Cone each remaining closed trail to its starting point in $V$. Its filling has area at most a constant times its squared length. Beyond the first $J$ closed trails the sum of squared lengths is at most $4/(J+1)$, for the approximants and for the limit. Letting the prefix grow slowly proves the assertion even if a positive fraction of the original length lies in vanishing loops.
+
+\paragraph{Selecting two of the four tips.}
+For an integer rectifiable curve-chain $C$, let $M_2(C)$ be the length of its odd-multiplicity part. If its integer boundary is finite, the odd boundary points have a matching of cost at most $M_2(C)$ in the ambient Banach space. This is the filling inequality for matchings modulo two of Petrache and Z\"ust \cite{matchingmodtwo}. Equivalently project by their matching-preserving contraction to a metric tree: every tree edge separating an odd number of boundary points must be traversed oddly, and the contraction cannot increase odd mass. In particular the inequality uses the cost after cancellation of coincident curves.
+
+Fix $\epsilon>0$. We describe a finite sum $S_0$ of arcs approximating $T$ modulo two. The disjoint bi-Lipschitz chart representation of rectifiable currents \cite{metriccurrents} (Thm.~4.5) covers the odd part up to a length-null set. Retain finitely many disjoint compact chart pieces missing at most $\epsilon$ of its length (using inner regularity and restricting chart domains to odd multiplicity). In each real parameter domain cover the compact set by finitely many disjoint intervals whose excess Lebesgue measure is arbitrarily small. Extend the chart over gaps by straight segments. The sum of lengths contributed outside the compact cores is less than $\epsilon$ by the finite chart Lipschitz constants. This gives finitely many whole arcs with pairwise disjoint cores and $M_2(T-S_0)\le2\epsilon$. Orientations do not affect these bounds.
+
+Match the odd endpoints of $S_0$ together with the four limit tips, canceling coincidences. The preceding inequality applied to $T-S_0$ provides connectors of total length at most $2\epsilon$. Treat whole arcs and connectors as edges of a finite multigraph on their endpoints. Its odd vertices are the four tips, so it contains a path joining two of them. Let $H$ be that pair, $S_1$ the arcs on this path, and $J_1$ its connectors. If $E$ is the union of the compact cores of $S_1$, then
+\[
+ M_2(T\mathbin{\llcorner} E-S_1)\le\epsilon,\qquad
+ \partial(S_1+J_1)=H\pmod 2,\qquad {\bf M}(J_1)\le2\epsilon .
+\]
+Indeed on each selected core the target multiplicity is odd, and only the extensions across gaps can contribute discrepancies. The restriction symbol selects the part carried by a set.
+
+Choose a Lipschitz $f:V\to[0,1]$ approximating $1_E$ within $\epsilon$ in $L^1(\|T\|)$, where $\|T\|$ is the ordinary mass measure. For example continuous piecewise linear cutoffs of the distance to the compact $E$ converge by dominated convergence. Uniformly for $1/4<t<3/4$, with $G_t=\{f>t\}$, one has $M_2(T\mathbin{\llcorner}G_t-S_1)\le5\epsilon$. Thus the odd boundary of $T\mathbin{\llcorner}G_t$ differs from $H$ by a matching costing at most $7\epsilon$ at almost every such level. Applying the inequality to the difference plus the connectors proves the bound.
+
+\paragraph{Returning to the discrete graph.}
+The restrictions of $T_n$ to $G_t$ have odd boundary points on the original trails for almost every $t$. Their difference from the odd boundary of $T\mathbin{\llcorner}G_t$ has mean matching cost $o(1)$ for uniform $t\in(1/4,3/4)$. Indeed the restriction of $U_n+\partial V_n$ differs from the boundary of $V_n\mathbin{\llcorner}G_t$ by $U_n\mathbin{\llcorner}G_t$ and a slice of $V_n$ at $t$, up to sign. The first mass is at most $\mathbf M(U_n)$ and the integral of the slice masses is at most $\operatorname{Lip}(f)\mathbf M(V_n)$ by the slicing inequality \cite{metriccurrents} (Thm.~5.6). These are integer rectifiable fillings of the boundary difference for almost all levels. Matching cost is subadditive under addition modulo two by concatenation. Replacing the two tips of $H$ by their approximating tips $H_n$ costs $o(1)$.
+
+Round the restriction on each discrete preferred edge to its midpoint indicator, giving a union of whole preferred edges $S_n(t)$. The difference has mean length at most $2\operatorname{Lip}(f)/N$ times the total preferred length, up to a constant from the threshold interval. This follows by integrating over each edge, since its oscillation is at most $\operatorname{Lip}(f)/N$. The boundary matching cost of rounding is bounded by this length. The two preferred midpoints at a site have graph distance at most $(b+1)/N$. Their indicators differ with probability at most $2\operatorname{Lip}(f)(b+1)/N$. Consequently the mean of $a(S_n(t))/N$ tends to zero. The preceding estimates give a level with
+\[
+ a(S_n(t))/N+m(\partial S_n(t)+H_n)\le7\epsilon+o(1).
+\]
+All points in this last matching belong to the same embedded graph. Their ambient distances are exactly its capped distances. For $7\epsilon<1$ and large $n$ the matching therefore lifts to paths in the original graph. Equation~\eqref{eq:repairfunctional} and then $\epsilon\downarrow0$ prove the uniform $o(N)$ logical-weight bound.
+
+\begin{proof}[Proof of Theorem~\ref{thm:unrestrictedcross}]
+If $L$ fails to be $\Omega(d^2)$, take a subsequence with $L/d^2\to0$. Since $N=d^2+(d-1)^2$ and $b=B/A=\Theta_q(L)$, the uniform bound gives $D(F,b)=o(N)$ there, including for the optimizing frames. The identity-pair converse gives $-\log P_F\le A D(F,b)$. Conversely the winding frame attains an area-order exponent for $L=\Omega(d^2)$ by Theorem~\ref{thm:windingbias}. The supported dominant logical bounds the exponent above by $NA$ for every frame.
+\end{proof}
+\subsection{When weighted distance controls the subquadratic error exponent}
+For a frame $F$, let $K$ be the nullity of the detector matrix restricted to dominant-axis faults. In the notation of Theorem~\ref{thm:mixedcriterion}, use $L$ as the transverse weight and write $D=D(F,L)$. The weights $L$ and $B/A$ differ by bounded factors at fixed $q$ as $\eta_d\to0$. If $K=o(D)$ and $L\ge 8\log(2N/D)$ eventually, then
+\[
+-\log P_F=\Theta_q(D).
+\]
+Indeed, the Bhattacharyya coefficient between the Pauli law and its translate by a dominant Pauli tends to $2\sqrt{q(1-q)}$, whereas for a transverse Pauli it is at most $C_q\sqrt{\eta_d}$. The respective negative log coefficients are therefore at least $u_q>0$ and $L/3$ for large $d$. A wrong logical decision by a maximum-likelihood configuration decoder requires a silent logical translation at least as likely as the true configuration. A Chernoff bound for a given translation multiplies the site coefficients. Fixing $k$ transverse sites and their Pauli labels leaves an affine system for the dominant indicators, with at most $2^K$ solutions. The total number of such translations is at most $2^K2^k\binom Nk$. Reserve half the transverse Chernoff cost for summing over their locations. The remaining cost for each translation is at least $c_qD$, where $c_q=\min\{u_q,1/6\}$. Hence
+\[
+P_F\le 2^K e^{-c_qD}(1+2e^{-L/6})^N.
+\]
+The logarithm of the final factor is at most $2Ne^{-L/6}\le De^{-L/24}=o(D)$. The nullity term contributes $o(D)$ as well. Optimal logical-class decoding has error no greater than that of the configuration decoder. The opposite inequality follows by pairing the minimum weighted silent logical with identity, as in Theorem~\ref{thm:mixedcriterion}.
+
+The identity-pair converse for unrestricted frames requires no nullity condition. A converse $D=O(d\sqrt L)$ would directly match the binary construction. A stronger low-nullity construction would instead increase the achievable exponent under the conditions above.
+\section{Full-detector model and paired comparisons}\label{app:jointdem}
+A binary variable for each Pauli generator can represent the channel exactly in the parameter regime studied here. For a Bell location write $t_X=1-2(p_Z+p_Y)$, $t_Z=1-2(p_X+p_Y)$ and $t_Y=1-2(p_X+p_Z)$. Independent Bernoulli $X,Z,Y$ generators with mean signs $u_X=\sqrt{t_Zt_Y/t_X}$ and its cyclic permutations have the correct three parity moments, hence the same four Pauli probabilities. Their rates are $(1-u_j)/2$. All signs lie in $[0,1]$ on the tested grid. For uniform depolarization over $n=3$ or 15 nonidentity alternatives with total probability $p$, all generator signs are $[1-(n+1)p/n]^{2/(n+1)}$, since every nontrivial character is negative on $(n+1)/2$ generators. Identical joint signatures combine by multiplication of their signs. A standalone convolution recovers the original exclusive channels to $8\times10^{-16}$; physical shots independently sample exclusive faults directly. No output truth enters the decoder. An independent linear-syndrome check tests the observable propagation on 576 synthetic records.
+
+Each check sends normalized min-sum messages (factor $.8$). If the current hard decisions fail a syndrome check, BP continues to its iteration cap. The OSD-0 fallback orders columns by smoothed signed posterior log odds, fixes nonpivot columns to zero and solves using this ordered basis. All benchmark records had a syndrome-consistent correction. In Table~\ref{tab:paired}, the two decoders see exactly the same physical faults and measured record on every shot. Disagreements count which decoder alone failed.
+\begin{table}[htbp]\centering\small
+\caption{Paired screening, 256 flagged operations per frame, $d=b=T=6$, $q=.10$, $\phi=.95$, $p=.0005$. Conditional denotes the marginal candidate followed by exact joint seam summation. Full uses the joint detector model, five BP iterations and OSD-0. All entries count shots.}\label{tab:paired}
+\begin{tabular}{lrrrr}\toprule Frame & Conditional & Full & Conditional only & Full only\\\midrule
+ZX & 21 & 19 & 8 & 6 \\
+YZ & 9 & 14 & 5 & 10 \\
+YY & 14 & 33 & 9 & 28 \\
+Binary mask & 15 & 24 & 6 & 15 \\
+XZ & 29 & 36 & 12 & 19 \\
+XX & 47 & 47 & 15 & 15 \\
+ZZ & 46 & 50 & 15 & 19 \\
+XY & 28 & 33 & 11 & 16 \\
+ZY & 24 & 33 & 11 & 20 \\
+YX & 19 & 18 & 8 & 7 \\
+Pure-optimal & 13 & 16 & 6 & 9 \\
+Five diagonal & 15 & 28 & 10 & 23 \\
+\bottomrule
+\end{tabular}\end{table}
+\section{Joint decoding near the pure-phase limit}\label{app:list}
+For the frame of Theorem~\ref{thm:three}, let $K$ collect the active dominant-axis detector columns and $J$ the columns of one chosen transverse Pauli per location. Write the error as a pair $(e,v)$ of binary vectors so the record is $s=Ke+Jv$. At a site with $v=0$ the probabilities of $e=0,1$ are respectively $1-q,q\phi$ as joint site masses. At a site with $v=1$ each joint mass is $q(1-\phi)/2$. For every proposed transverse support $v$, solve $Ke=s+Jv$. Since $K$ has full row rank and kernel $\langle\mathbf1\rangle$, there are exactly two solutions. Accumulate their product probabilities in four logical-class bins. Retaining $|v|\le k$ gives a decoder requiring $2\sum_{i=0}^k\binom Ni$ candidate terms per syndrome. The change in Bayes risk relative to optimal joint decoding is at most $\Pr[\operatorname{Bin}(N,q(1-\phi))>k]$. To see this, write the joint class masses as retained plus omitted mass. At a fixed syndrome, choosing the best retained class loses at most the total omitted mass there. Sum over syndromes. This bound concerns excess risk, not the total decoder error.
+
+At $b=T=6$, $q=.10$ and $k=2$, direct trials including all Pauli errors give 704 failures in 40,000 shots at $\phi=.95$ ($1.76\%$, Wilson 95\% interval $1.64$--$1.89\%$), and 224 in 40,000 at $\phi=.99$ ($0.56\%$, $0.49$--$0.64\%$). The excess-risk bounds are $0.363$ and $0.00345$ percentage points, respectively. At $.95$ the former interval and the excess-risk bound place even optimal joint decoding of this frame above the $0.788\%$ empirical-Bernstein upper limit for the finite-bias binary design at the separately reported confidence levels. Small-seam complete-list class masses agree with independent convolution over all syndrome and logical classes to absolute tolerance $10^{-14}$.
+
+\section{Reproducibility and validation}\label{app:validation}
+\paragraph{Code instances.} In zero-indexed coordinates, the selected $[[72,12,6]]$ left logical support is $\{3,6,12,15,18,24\}$. For $[[144,12,12]]$ it is $\{0,6,9,12,18,33,36,42,45,48,54,69\}$ under the same shift convention. Adding local graph edges $(0,6),(1,7),(2,5),(3,8)$ in support-vertex coordinates raises its local expansion to one (all subsets of size at most six are enumerated). The degree stays at most four. The split-edge contraction produces 174 merged physical data/gauge qubits at $(d,b)=(6,6)$ and 356 at $(12,12)$ for the augmented large code. Commutation and rank of Eq.~\eqref{eq:merged} are checked for each size and graph. The local circuit uses a deterministic bipartite edge coloring; random seeds only break choices in constructing a padded regular bipartite graph.
+
+\paragraph{Restricted detector identities.} Each Bell location's Pauli sensitivity is obtained by exact backwards propagation through local Clifford gates, with the $Y$ sensitivity equal to the XOR of $X$ and $Z$. For each used path or other seam in the validation script, the selected pure component columns have the same row space as Eqs.~\eqref{eq:xprocess}--\eqref{eq:zprocess}, and adding the logical rows introduces exactly one independent row in either sector. For pure-phase schedules we directly check the dimension of the restricted selected logical kernel, including $b=20,T=30$. A $6\times6$ winding primal subset has one dimension of nontrivial ambiguity and the complementary dual subset has no logical ambiguity. At $20\times30$, its length is $571$ and the dual winding length is $581$. All binary schedules are exhaustively checked on $2\times2$, $2\times3$, and $3\times2$ seams, computing exact joint Bayes risks by summing all physical fault patterns for each schedule. The optimum in each case agrees with Eq.~\eqref{eq:optimal}. The heterogeneous forward-backward posteriors are separately checked by exhaustive enumeration of every single-sector observation class of a $3\times2$ seam. Test JSON outputs and code are supplied.
+
+\paragraph{Confidence intervals.} For the posterior-risk estimates, observations are independent within each point; each conditional error is in $[0,1/2]$. If $\widehat{\sigma}$ is its sample standard deviation, an empirical Bernstein bound \cite{maurer} bounds its expectation by the sample mean plus $\widehat\sigma\sqrt{2\log(4/\delta)/n}+7\log(4/\delta)/(6(n-1))$ with failure probability at most $\delta/2$. Sum the two marginal bounds, with $\delta=.025$, for the per-row upper bound in Table~\ref{tab:finite}. This is pointwise, not a simultaneous statement over a parameter sweep. For full-circuit trials we use directly observed binary union failure and ordinary 95\% Wilson intervals. No point with zero failures is interpreted as an exactly zero physical failure probability.
+
+\paragraph{Data and software.} The companion archive contains the full LaTeX source and plot generator, NumPy/SciPy GF(2) construction, exact posterior recursion, circuit construction and independent verification, C++ BP/OSD and refinement code, optimized masks, raw CSV trial counts and numerical certificates, and reproduction commands. Runs are seeded; reported wall-clock times depend on hardware. The independently exercised Stim command-line exporter and the native physical simulation use identical circuit descriptions and distinct propagation engines. The archived joint-transfer checks compare normalized class masses against direct syndrome-class convolution. Integer probability masses certify both small-seam global searches.
+
+\begin{thebibliography}{24}
+\bibitem{flag} C. Chamberland and M. E. Beverland, Flag fault-tolerant error correction with arbitrary distance codes, \emph{Quantum} \textbf{2}, 53 (2018).
+\bibitem{stim} C. Gidney, Stim: a fast stabilizer circuit simulator, \emph{Quantum} \textbf{5}, 497 (2021).
+\bibitem{bennett} C. H. Bennett et al., Purification of noisy entanglement and faithful teleportation via noisy channels, \emph{Phys. Rev. Lett.} \textbf{76}, 722 (1996).
+\bibitem{bravyi} S. Bravyi et al., High-threshold and low-overhead fault-tolerant quantum memory, \emph{Nature} \textbf{627}, 778--782 (2024); code parameters at \url{https://github.com/sbravyi/BivariateBicycleCodes}.
+\bibitem{cross} A. Cross, Z. He, P. Rall, and T. J. Yoder, Improved QLDPC surgery: logical measurements and bridging codes, \href{https://arxiv.org/abs/2407.18393}{arXiv:2407.18393} (2024).
+\bibitem{gauging} D. J. Williamson and T. J. Yoder, Low-overhead fault-tolerant quantum computation by gauging logical operators, \emph{Nature Physics} \textbf{22}, 598--603 (2026).
+\bibitem{parallel} A. Cowtan, Z. He, D. J. Williamson, and T. J. Yoder, Parallel logical measurements via quantum code surgery, \emph{PRX Quantum} \textbf{7}, 020325 (2026).
+\bibitem{tour} T. J. Yoder et al., Tour de gross: a modular quantum computer based on bivariate bicycle codes, \href{https://arxiv.org/abs/2506.03094}{arXiv:2506.03094} (2025), Secs. 2.4--2.7 and App. A.4.
+\bibitem{ramette} J. Ramette, J. Sinclair, N. P. Breuckmann, and V. Vuleti\'c, Fault-tolerant connection of error-corrected qubits with noisy links, \emph{npj Quantum Information} \textbf{10}, 58 (2024).
+\bibitem{transversal} J. Stack, M. Wang, and F. Mueller, Transversal fault tolerant distributed quantum computing operations, \emph{Nature Communications} \textbf{17}, 8838 (2026), \href{https://doi.org/10.1038/s41467-026-75693-3}{doi:10.1038/s41467-026-75693-3}.
+\bibitem{bonilla} J. P. Bonilla Ataides et al., Constant-overhead fault-tolerant Bell-pair distillation using high-rate codes, \emph{Phys. Rev. Lett.} \textbf{135}, 130804 (2025).
+\bibitem{vaknin} Y. Vaknin, S. Jacoby, R. Nevo, A. Kubica, and A. Retzker, Fault-tolerant distributed quantum computing with a single nucleus per node, \href{https://arxiv.org/abs/2607.24907}{arXiv:2607.24907} (2026).
+\bibitem{schmidt} M. Schmidt, M. Moureau, B. Rodatz, B. Po{\'o}r, E. Mounzer, and L. Grans-Samuelsson, Resource-adaptive distributed fault tolerance with very noisy Bell pairs, \href{https://arxiv.org/abs/2609.03048}{arXiv:2609.03048} (2026).
+\bibitem{tuckett} D. K. Tuckett, A. S. Darmawan, C. T. Chubb, S. Bravyi, S. D. Bartlett, and S. T. Flammia, Tailoring surface codes for highly biased noise, \emph{Phys. Rev. X} \textbf{9}, 041031 (2019), \href{https://doi.org/10.1103/PhysRevX.9.041031}{doi:10.1103/PhysRevX.9.041031}.
+\bibitem{xzzx} J. P. Bonilla Ataides, D. K. Tuckett, S. D. Bartlett, S. T. Flammia, and B. J. Brown, The XZZX surface code, \emph{Nature Communications} \textbf{12}, 2172 (2021).
+\bibitem{dua} A. Dua, A. Kubica, L. Jiang, S. T. Flammia, and M. J. Gullans, Clifford-deformed surface codes, \emph{PRX Quantum} \textbf{5}, 010347 (2024).
+\bibitem{kim} J. Kim and J. Ha, Bias-tailored Clifford deformations for surface codes, \emph{Phys. Rev. A}, accepted (2026), \href{https://doi.org/10.1103/b14p-xpg1}{doi:10.1103/b14p-xpg1}.
+\bibitem{maurer} A. Maurer and M. Pontil, Empirical Bernstein bounds and sample variance penalization, COLT (2009), \href{https://arxiv.org/abs/0907.3740}{arXiv:0907.3740}.
+\bibitem{claes} J. Claes, J. E. Bourassa, and S. Puri, Tailored cluster states with high threshold under biased noise, \href{https://arxiv.org/abs/2201.10566}{arXiv:2201.10566}.
+\bibitem{sahay} K. Sahay, J. Claes, and S. Puri, Tailoring fusion-based error correction for high thresholds to biased fusion failures, \href{https://arxiv.org/abs/2301.00019}{arXiv:2301.00019}.
+\bibitem{dynamic} H. Bomb{\'i}n, C. Dawson, N. Nickerson, M. Pant, and J. Sullivan, Increasing error tolerance in quantum computers with dynamic bias arrangement, \href{https://arxiv.org/abs/2303.16122}{arXiv:2303.16122}.
+\bibitem{metriccurrents} L. Ambrosio and B. Kirchheim, Currents in metric spaces, \emph{Acta Math.} \textbf{185}, 1--80 (2000).
+\bibitem{matchingmodtwo} M. Petrache and R. Z\"ust, Matchings in metric spaces, the dual problem and calibrations modulo 2, \emph{New York J. Math.} \textbf{22}, 1283--1318 (2016).
+\end{thebibliography}
+\end{document}

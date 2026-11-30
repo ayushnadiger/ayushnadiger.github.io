@@ -7,3 +7,4 @@ exclude:
   - assets/papers/predictive-rank/main.tex
   - assets/papers/predictive-rank/references.bib
   - assets/papers/trapped-ion/main.tex
+  - assets/papers/surgery-noise-tailoring/main.tex

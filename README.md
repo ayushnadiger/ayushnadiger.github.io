@@ -2,7 +2,7 @@
 
 Personal academic website: https://ayushnadiger.github.io/
 
-The site has a homepage and six project pages. Four project pages contain full manuscripts rendered in HTML. The two ongoing projects have shorter research overviews with figures and references.
+The site has a homepage and seven project pages. Five project pages contain full manuscripts rendered in HTML. The two ongoing projects have shorter research overviews with figures and references.
 
 `tools/build_projects.py` builds the homepage and project pages with Python, lxml, and Pandoc. The TeX sources and figures for the manuscripts are in `assets/papers/`, and the bodies of the ongoing-project pages are in `tools/project_content/`.
 
